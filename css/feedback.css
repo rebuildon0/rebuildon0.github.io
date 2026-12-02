@@ -1,0 +1,21 @@
+/* 要望を送る（index.html から分けた） */
+body.fbopen #toast{z-index:9100!important}
+#fbov{position:fixed;inset:0;z-index:9000;display:none;cursor:crosshair;touch-action:none}
+#fbov.on{display:block}#fbov.pin{cursor:copy}
+#fbov canvas{position:absolute;inset:0;width:100%;height:100%}
+#fbov .frame{position:absolute;inset:0;border:3px solid #c62828;pointer-events:none}
+#fbov .pinm{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:#c62828;color:#fff;font:700 12px/22px "Yu Gothic UI",sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+#fbov .pint{position:absolute;min-width:180px;max-width:300px;font:13px/1.4 "Yu Gothic UI","Meiryo",sans-serif;padding:4px 6px;border:1px solid #c62828;border-radius:4px;background:#fff;color:#23262a;resize:both;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:text}
+#fbpanel{position:absolute;right:14px;bottom:14px;width:320px;background:var(--panel);border:1px solid var(--line);border-top:3px solid #c62828;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px 12px;cursor:default;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 28px);overflow:auto}
+#fbpanel h3{margin:0;font-size:14px;cursor:move;user-select:none;touch-action:none}#fbpanel h3 small{font-weight:400;color:var(--sub);font-size:11px;margin-left:6px}#fbpanel .hint{color:var(--sub);font-size:12px;margin:0}
+#fbpanel .tools{display:flex;gap:6px;flex-wrap:wrap}#fbpanel .tools button.on{background:#fdecea;border-color:#c62828;color:#c62828}
+#fbpanel textarea{font:inherit;width:100%;min-height:72px;resize:vertical;padding:6px;border:1px solid var(--line);border-radius:4px}
+#fbpanel .act{display:flex;gap:6px;justify-content:flex-end}#fbsend{background:#c62828;color:#fff;border-color:#c62828}#fbsend:disabled{opacity:.5}
+#fbpanel details summary{cursor:pointer;color:var(--sub);font-size:12px}
+#fblist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12px}
+#fblist li{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:baseline;border-bottom:1px solid var(--line);padding:3px 0}
+#fblist .st{font-size:11px;padding:0 6px;border-radius:9px;border:1px solid var(--line);white-space:nowrap;color:#6a6f76}
+#fblist .st.doing{color:#a8590a;border-color:#e3c08f;background:#fdf5ea}#fblist .st.done{color:#2e7d32;border-color:#a5d6a7;background:#eef7ef}#fblist .st.skip{background:#f1f1ee}
+#fblist .nt{grid-column:2;color:var(--sub)}#fblist a{color:var(--accent)}
+#fbbtn .dot{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#2e7d32;color:#fff;font-size:11px;text-align:center;margin-left:4px;padding:0 4px}
+@media (max-width:900px){#fbpanel{left:8px;right:8px;width:auto;bottom:8px}}

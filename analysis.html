@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><script src="/_tectra/boot.js"></script>
+<title>TECTRA 解析</title>
+<link rel="icon" href="tectra.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f4f4f1;--panel:#fff;--ink:#23262a;--sub:#6a6f76;--line:#d9d9d3;--accent:#1f5f8b;--warn:#a8590a;--sel:#e8f0f6}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.5 "Yu Gothic UI","Meiryo",sans-serif;display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:15px;margin:0;white-space:nowrap}.logo{letter-spacing:.18em;font-weight:800;color:var(--accent)}.sub{font-size:12px;color:var(--sub);font-weight:400;margin-left:6px}
+#project{color:var(--sub);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button,.btn{font:inherit;padding:4px 10px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;color:var(--ink);white-space:nowrap;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover{color:#fff;opacity:.9}
+button:disabled{opacity:.5;cursor:default}
+main{display:grid;grid-template-columns:360px 1fr 330px;min-height:0}
+.ch{border:1px solid var(--line);border-radius:8px;margin:6px 0;background:#fff}
+.ch>.hd{display:flex;align-items:center;gap:7px;padding:6px 9px;cursor:pointer;font-weight:700}
+.ch>.hd .no{color:#fff;background:#1f5f9e;border-radius:5px;font-size:11.5px;padding:0 6px}
+.ch>.hd .st{margin-left:auto;font-weight:400;font-size:11px;color:#6b7684}
+.ch.open{border-color:#1f5f9e}.ch .bd{display:none;padding:2px 9px 8px;border-top:1px solid var(--line)}.ch.open .bd{display:block}
+.ci{display:grid;grid-template-columns:1fr 128px 38px;gap:5px;align-items:center;padding:2px 0;font-size:12.5px}
+.ci input[type=number],.ci input[type=text],.ci select{width:100%;padding:2px 4px;font:inherit}.ci .v{text-align:right}
+.ci.user input,.ci.user select{background:#fffbe6;border-color:#e0b100}
+.src{font-size:10.5px;border-radius:4px;padding:0 4px;white-space:nowrap;text-align:center;margin-right:3px}
+.s-read{background:#e3f0e6;color:#23683a}.s-user{background:#fff1bf;color:#7a5600}.s-default{background:#e8ecf1;color:#4b5563}.s-none{background:#fbe3e3;color:#9b2c2c}
+.ct{width:100%;border-collapse:collapse;font-size:11.5px;margin:3px 0}.ct th,.ct td{border-bottom:1px solid var(--line);padding:2px 4px;text-align:left}.ct th{color:#6b7684;font-weight:600}
+.ctw{max-height:260px;overflow:auto}.ct tr.ur td{background:#fff8d6}.ct .xd{border:0;background:transparent;color:#9b2c2c;cursor:pointer;padding:0 4px}.ct input.tc{width:62px;padding:1px 3px;font:inherit}.ct select{font:inherit;padding:0}
+.ch .sub{font-weight:700;font-size:12px;margin:6px 0 2px;display:flex;justify-content:space-between}
+aside{background:var(--panel);overflow:auto;padding:12px;min-height:0}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
+h2{font-size:12px;margin:14px 0 6px;color:var(--sub)}h2:first-child{margin-top:0}
+label.chk{display:flex;align-items:center;gap:6px;padding:1px 0;cursor:pointer}
+.row{display:flex;gap:6px;align-items:center;margin:3px 0}.row label{min-width:64px;color:var(--sub)}
+.row input[type=number],.row select{font:inherit;width:100%;padding:2px 4px;border:1px solid var(--line);border-radius:3px}
+select{font:inherit}
+#view{position:relative;min-width:0;min-height:0}
+#cv{display:block;width:100%;height:100%}
+#views{position:absolute;top:8px;left:8px;display:flex;gap:4px}
+#legend{position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,.88);padding:3px 8px;border-radius:3px;font-size:11px;color:var(--sub)}
+#busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(244,244,241,.7);font-size:15px}
+#busy.on{display:flex}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);text-align:center;padding:20px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border-bottom:1px solid #eee;padding:2px 4px;text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--sub);font-weight:600;background:#fafaf8}td.l,th.l{text-align:left}
+.warn{color:var(--warn);font-size:12px;margin:3px 0}
+#verdict{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}.pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);text-decoration:none;white-space:nowrap}.pill.ok{color:#2f6b3a}.pill.ng{color:#c5221f;border-color:#f0b8b3;background:#fdecea}
+.ng{color:#c5221f;font-weight:700}
+.note{color:var(--sub);font-size:11px}
+#sel{font-size:12px}
+/* A 案（メインの画面と同じ：濃い紺の上の帯・左の縦の帯・白いカード） */
+:root{--hdr:#1e2a36;--app-bg:#e8ecf0;--rail-w:84px;--rail-bg:var(--hdr);--rail-ink:#aebccb;--rail-on:#2f6fa3;--rail-hover:#2b3c4e;--gap:10px;
+  --card-r:12px;--card-shadow:0 1px 3px rgba(20,30,40,.10),0 4px 14px rgba(20,30,40,.05);--float-shadow:0 2px 8px rgba(0,0,0,.14)}
+body.lay-a{grid-template-columns:var(--rail-w) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--app-bg)}
+body.lay-a>header{grid-column:1/-1;min-height:46px;background:var(--hdr);border:0;color:#e9eef3;flex-wrap:nowrap}
+body.lay-a>header .logo{color:#fff}body.lay-a>header .sub,body.lay-a #project{color:#aebccb}
+body.lay-a>header .btn,body.lay-a>header button{background:transparent;border-color:#4a5b6c;color:#e9eef3}
+body.lay-a>header button.primary{background:var(--rail-on);border-color:var(--rail-on);color:#fff}
+body.lay-a>nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;padding:10px 7px;gap:4px;background:var(--rail-bg)}
+body.lay-a>nav a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 7px;font-size:11.5px;color:var(--rail-ink);border-radius:9px;text-decoration:none;text-align:center}
+body.lay-a>nav a svg{width:24px;height:24px}body.lay-a>nav a.on{background:var(--rail-on);color:#fff;font-weight:700}body.lay-a>nav a:hover{background:var(--rail-hover);color:#fff}
+body.lay-a>main{grid-column:2;grid-row:2;padding:var(--gap);gap:var(--gap);min-height:0}
+body.lay-a aside,body.lay-a #view{border-radius:var(--card-r);box-shadow:var(--card-shadow);border:0!important;background:#fff}
+body.lay-a #view{overflow:hidden}
+body.lay-a aside h2{font-size:12.5px;margin:14px 0 8px;color:var(--ink);display:flex;align-items:center;gap:6px}
+body.lay-a aside h2:first-child{margin-top:2px}body.lay-a aside h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--accent);flex:none}
+body.lay-a #views{background:#fff;border-radius:10px;padding:4px;box-shadow:var(--float-shadow)}body.lay-a #views button{border:0}
+@media (max-width:700px){body.lay-a{display:flex;flex-direction:column;height:auto;min-height:100vh;overflow:auto;width:100%}
+  body.lay-a>header{flex-wrap:wrap}body.lay-a>nav{flex-direction:row;padding:6px}body.lay-a>nav a{flex:1;padding:6px 2px}
+  body.lay-a>main{display:flex;flex-direction:column;width:100%}body.lay-a>main>*{width:100%;min-width:0}body.lay-a #view{height:60vh}
+  body.lay-a .row input,body.lay-a .row select{min-width:0}}
+body.embed{grid-template-columns:minmax(0,1fr)!important}body.embed>nav,body.embed #backlink{display:none!important}body.embed>main{grid-column:1!important}body.embed>header{grid-column:1!important}
+</style>
+</head>
+<body class="lay-a"><script>if(/embed/.test(location.search))document.body.classList.add("embed")</script>
+<header>
+  <h1><span class="logo">TECTRA</span><span class="sub">解析（立体フレームの線形静的解析）</span></h1>
+  <div id="project">—</div>
+  <a class="btn" id="backlink" href="/" title="モデルの画面に戻ります">モデル</a>
+  <a class="btn" id="report" href="/api/analysis/report" target="_blank" title="どんな計算をしたかを、式と数値で順に説明します">計算の根拠（計算編）</a>
+  <button id="run" class="primary">解析を実行</button>
+</header>
+<nav title="画面"><a href="/" title="モデルの画面に戻ります"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>モデル</a>
+<a class="on" href="analysis.html" title="立体フレームの線形静的解析"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4M4 20h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>解析</a></nav>
+<main>
+<aside id="left">
+  <h2>解析の条件 <span class="note" style="font-weight:400">（計算書の章立て）</span></h2>
+  <div class="note">値の出どころ：<span class="src s-read">読込</span>読み込んだ値 <span class="src s-user">変更</span>直した値 <span class="src s-default">既定</span>解析の既定 <span class="src s-none">未設定</span></div>
+  <div id="cond"><p class="note">モデルを読み込むと条件が出ます</p></div>
+  <div class="row" style="margin-top:6px"><button id="condundo" title="解析の条件・モデルの直しを 1 つ前に戻します">元に戻す</button> <button id="condreset" title="直した値を全部消して、読み込んだ値（無ければ既定）に戻します。足した荷重ケース・荷重・組合せは残ります">読み込んだ値に戻す</button></div>
+  <h2>表示</h2>
+  <div class="row"><label>荷重</label><select id="case"></select></div>
+  <div class="row"><label>表示する量</label><select id="qty">
+    <option value="disp">変形</option>
+    <option value="My">曲げ My（強軸）</option>
+    <option value="Mz">曲げ Mz（弱軸）</option>
+    <option value="Qz">せん断 Qz（強軸）</option>
+    <option value="Qy">せん断 Qy（弱軸）</option>
+    <option value="N">軸力 N</option>
+    <option value="T">ねじり T</option>
+    <option value="pS">板 表面の応力（主応力の大きさ）</option>
+    <option value="pNx">板 膜力 Nx</option>
+    <option value="pNy">板 膜力 Ny</option>
+    <option value="pNxy">板 膜力 Nxy</option>
+    <option value="pMx">板 曲げ Mx</option>
+    <option value="pMy">板 曲げ My</option>
+  </select></div>
+  <div class="row"><label>倍率</label><input type="range" id="scale" min="-3" max="3" step="0.1" value="0" style="width:100%"></div>
+  <h2>表示する部材</h2><div id="types"></div>
+  <h2>高さ（下から上まで）</h2>
+  <div class="row"><label>下</label><input type="range" id="zlo" min="0" max="1000" value="0" style="width:100%"></div>
+  <div class="row"><label>上</label><input type="range" id="zhi" min="0" max="1000" value="1000" style="width:100%"></div>
+  <p class="note">左ドラッグで回転、右ドラッグで移動、ホイールで拡大。部材をクリックすると右に材端力が出ます。曲げモーメントは引張側に描きます。</p>
+</aside>
+<div id="view">
+  <canvas id="cv"></canvas>
+  <div id="views"><button data-v="iso">立体</button><button data-v="top">平面</button><button data-v="x">X 方向</button><button data-v="y">Y 方向</button></div>
+  <div id="legend"></div>
+  <div id="empty"><div style="font-size:16px;font-weight:700">解析はまだです</div><div>モデルの画面で計算データなどを開いてから「解析を実行」を押してください。</div></div>
+  <div id="busy">解析しています…</div>
+</div>
+<aside id="right">
+  <h2>概要</h2><div id="verdict"></div><div id="summary" class="note">—</div>
+  <h2>層間変形角（地震力）</h2><div id="drift">—</div>
+  <h2>つり合い（荷重の合計＋反力の合計）</h2><div id="checks">—</div>
+  <h2>選んだ部材</h2><div id="sel" class="note">部材をクリックしてください</div>
+  <h2>注意</h2><div id="warns">—</div>
+</aside>
+</main>
+<script src="three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const TYPE={column:["柱",0x2f6db5],girder:["大梁",0x2e8b57],foundation_beam:["基礎梁",0x8b5a2b],beam:["小梁",0x7fae5a],cantilever:["片持梁",0x9a7fc0],brace:["ブレース",0xc0392b],wall:["耐震壁（置換）",0xb08a3e]};
+const QTY={My:[4,"kN·m"],Mz:[5,"kN·m"],Qz:[2,"kN"],Qy:[1,"kN"],N:[0,"kN"],T:[3,"kN·m"]};
+// 板の量：sf の列（Nx・Ny・Nxy kN/m、Mx・My・Mxy kN·m/m）。pS は上面・下面の主応力の大きさの大きい方（N/mm²、組合せの N・M から出す）
+const PQTY={pNx:[0,"kN/m"],pNy:[1,"kN/m"],pNxy:[2,"kN/m"],pMx:[3,"kN·m/m"],pMy:[4,"kN·m/m"],pS:[-1,"N/mm²"]};
+function plateStress(f,t){let m=0;for(const sg of [1,-1]){const sx=f[0]/t+sg*6e3*f[3]/(t*t),sy=f[1]/t+sg*6e3*f[4]/(t*t),txy=f[2]/t+sg*6e3*f[5]/(t*t);
+  const c=(sx+sy)/2,d=Math.hypot((sx-sy)/2,txy);m=Math.max(m,Math.abs(c+d),Math.abs(c-d))}return m}
+let D=null,show={},sel=-1;
+// ---- 3D
+const cv=$("#cv"),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setClearColor(0xf7f7f5);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,1,10,1e7);camera.up.set(0,0,1);
+const root=new THREE.Group();scene.add(root);
+let target=new THREE.Vector3(),radius=30000,theta=-2.2,phi=1.05;
+function placeCamera(){camera.position.set(target.x+radius*Math.sin(phi)*Math.cos(theta),target.y+radius*Math.sin(phi)*Math.sin(theta),target.z+radius*Math.cos(phi));camera.lookAt(target);draw()}
+function resize(){const r=cv.parentElement.getBoundingClientRect();if(!r.width)return;renderer.setPixelRatio(devicePixelRatio);renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();draw()}
+let raf=0;function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderer.render(scene,camera))}
+new ResizeObserver(resize).observe($("#view"));
+let drag=null,moved=0;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,b:e.button};moved=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(drag.b===0){theta-=dx*.006;phi=Math.min(3.13,Math.max(.01,phi-dy*.006))}
+  else{const k=radius*.0012,right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0),up=new THREE.Vector3().setFromMatrixColumn(camera.matrix,1);target.addScaledVector(right,-dx*k).addScaledVector(up,dy*k)}
+  placeCamera()});
+cv.addEventListener("pointerup",e=>{if(drag&&drag.b===0&&moved<4)pick(e);drag=null});
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("wheel",e=>{e.preventDefault();radius*=Math.exp(e.deltaY*.001);placeCamera()},{passive:false});
+function view(v){const a={iso:[-2.2,1.05],top:[-Math.PI/2,.01],x:[-Math.PI/2,Math.PI/2],y:[0,Math.PI/2]}[v];theta=a[0];phi=a[1];placeCamera()}
+$$("#views button").forEach(b=>b.onclick=()=>view(b.dataset.v));
+
+// ---- 組合せ（線形なので荷重ケースの重ね合わせ）
+function combo(name){
+  const w=D.combos[name]||{[name]:1},N=D.nodes.length,E=D.elems.length,ns=D.nst;
+  const disp=new Float64Array(N*3),st=new Float64Array(E*ns*6);
+  for(const [c,f] of Object.entries(w)){const r=D.cases[c];if(!r)continue;
+    for(let n=0;n<N;n++)for(let k=0;k<3;k++)disp[n*3+k]+=f*r.disp[n][k];
+    for(let e=0;e<E;e++)for(let s=0;s<ns;s++)for(let k=0;k<6;k++)st[(e*ns+s)*6+k]+=f*r.st[e][s][k]}
+  const S=(D.shells||[]).length,sf=new Float64Array(S*6);
+  for(const [c,f] of Object.entries(w)){const r=D.cases[c];if(!r||!r.sf)continue;
+    for(let p=0;p<S;p++)for(let k=0;k<6;k++)sf[p*6+k]+=f*r.sf[p][k]}
+  return {disp,st,sf}}
+let C=null,zr=[0,1];
+function visible(e){const el=D.elems[e];if(!show[el.t])return false;const a=D.nodes[el.i][2],b=D.nodes[el.j][2],z=Math.min(a,b),Z=Math.max(a,b);return Z>=zr[0]-1&&z<=zr[1]+1}
+function rebuild(){
+  root.clear();if(!D)return;
+  const qty=$("#qty").value,ns=D.nst,E=D.elems.length;
+  const base=[],baseCol=[],diag=[],diagCol=[];
+  let vmax=1e-9;
+  if(qty==="disp"){for(let n=0;n<D.nodes.length;n++)vmax=Math.max(vmax,Math.hypot(C.disp[n*3],C.disp[n*3+1],C.disp[n*3+2]))}
+  else if(QTY[qty]){const k=QTY[qty][0];for(let e=0;e<E;e++){if(!visible(e))continue;for(let s=0;s<ns;s++)vmax=Math.max(vmax,Math.abs(C.st[(e*ns+s)*6+k]))}}
+  const span=D.span||10000,sc=Math.pow(10,+$("#scale").value)*(qty==="disp"?span*.05/vmax:span*.06/vmax);
+  const col=new THREE.Color();
+  for(let e=0;e<E;e++){
+    if(!visible(e))continue;const el=D.elems[e],a=D.nodes[el.i],b=D.nodes[el.j];
+    col.setHex(e===sel?0xf0a000:TYPE[el.t][1]);
+    const fade=qty==="disp"||PQTY[qty]?0.35:1;
+    base.push(...a,...b);for(let i=0;i<2;i++)baseCol.push(col.r*fade+(1-fade),col.g*fade+(1-fade),col.b*fade+(1-fade));
+    if(qty==="disp"){
+      const da=[C.disp[el.i*3],C.disp[el.i*3+1],C.disp[el.i*3+2]],db=[C.disp[el.j*3],C.disp[el.j*3+1],C.disp[el.j*3+2]];
+      diag.push(a[0]+da[0]*sc,a[1]+da[1]*sc,a[2]+da[2]*sc,b[0]+db[0]*sc,b[1]+db[1]*sc,b[2]+db[2]*sc);
+      diagCol.push(col.r,col.g,col.b,col.r,col.g,col.b);
+    }else if(QTY[qty]){
+      const k=QTY[qty][0];
+      // 描く向き：My・Qz・N・T は局所 z、Mz・Qy は局所 y。曲げは引張側（正の曲げは −z・−y 側が引張）
+      const dir=(qty==="Mz"||qty==="Qy")?el.y:el.z,sg=(qty==="My"||qty==="Mz")?-1:1;
+      let prev=null;
+      for(let s=0;s<ns;s++){const t=s/(ns-1),p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+        const v=sg*C.st[(e*ns+s)*6+k]*sc,q=[p[0]+dir[0]*v,p[1]+dir[1]*v,p[2]+dir[2]*v];
+        const c2=C.st[(e*ns+s)*6+k]>=0?[0.80,0.20,0.15]:[0.15,0.35,0.80];
+        diag.push(...p,...q);diagCol.push(...c2,...c2);
+        if(prev){diag.push(...prev,...q);diagCol.push(...c2,...c2)}prev=q}
+    }
+  }
+  const g1=new THREE.BufferGeometry();g1.setAttribute("position",new THREE.Float32BufferAttribute(base,3));g1.setAttribute("color",new THREE.Float32BufferAttribute(baseCol,3));
+  root.add(new THREE.LineSegments(g1,new THREE.LineBasicMaterial({vertexColors:true})));
+  const g2=new THREE.BufferGeometry();g2.setAttribute("position",new THREE.Float32BufferAttribute(diag,3));g2.setAttribute("color",new THREE.Float32BufferAttribute(diagCol,3));
+  root.add(new THREE.LineSegments(g2,new THREE.LineBasicMaterial({vertexColors:true})));
+  // 板：板の量を選んだときは値で色分け（膜力・曲げは赤＝正・青＝負、表面の応力は白→赤）、ほかは薄い灰色
+  let pmax=0;const pk=PQTY[qty];
+  if((D.shells||[]).length){
+    const pv=D.shells.map((sh,p)=>!pk?0:pk[0]<0?plateStress(C.sf.subarray(p*6,p*6+6),sh.t):C.sf[p*6+pk[0]]);
+    const vis=D.shells.map(sh=>sh.n.every(n=>D.nodes[n][2]>=zr[0]-1&&D.nodes[n][2]<=zr[1]+1));
+    if(pk)pv.forEach((v,p)=>{if(vis[p])pmax=Math.max(pmax,Math.abs(v))});
+    const tri=[],tc=[];
+    D.shells.forEach((sh,p)=>{if(!vis[p])return;let c;
+      if(!pk)c=[0.85,0.85,0.85];
+      else{const u=pmax>0?pv[p]/pmax:0;c=pk[0]<0?[1,1-Math.abs(u)*0.8,1-Math.abs(u)*0.85]:u>=0?[1,1-u*0.8,1-u*0.85]:[1+u*0.85,1+u*0.65,1]}
+      const q=sh.n.map(n=>D.nodes[n]);const ts=q.length===4?[[0,1,2],[0,2,3]]:[[0,1,2]];
+      for(const t of ts)for(const i of t){tri.push(...q[i]);tc.push(...c)}});
+    const g4=new THREE.BufferGeometry();g4.setAttribute("position",new THREE.Float32BufferAttribute(tri,3));g4.setAttribute("color",new THREE.Float32BufferAttribute(tc,3));
+    root.add(new THREE.Mesh(g4,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:!pk,opacity:pk?1:0.35,depthWrite:!!pk})));
+  }
+  // 支点
+  const sp=[];for(const n of D.fixed){const p=D.nodes[n];if(p[2]<zr[0]-1||p[2]>zr[1]+1)continue;sp.push(...p)}
+  const g3=new THREE.BufferGeometry();g3.setAttribute("position",new THREE.Float32BufferAttribute(sp,3));
+  root.add(new THREE.Points(g3,new THREE.PointsMaterial({color:0x333333,size:6,sizeAttenuation:false})));
+  if(pk){$("#legend").textContent=(D.shells||[]).length?`${$("#qty").selectedOptions[0].text}：表示中の最大 ${pmax.toFixed(pk[0]<0?2:1)} ${pk[1]}（板の中心の値${pk[0]<0?"、白→赤":"、赤＝正・青＝負、局所軸"}）`:"板要素がありません";draw();return}
+    $("#legend").textContent=qty==="disp"?`変形：最大 ${vmax.toFixed(2)} mm（${sc.toFixed(0)} 倍で表示）`:`${$("#qty").selectedOptions[0].text}：表示中の最大 ${vmax.toFixed(1)} ${QTY[qty][1]}（赤＝正、青＝負）`;
+  draw()}
+function pick(ev){
+  const r=cv.getBoundingClientRect(),m=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
+  // 画面上で一番近い部材
+  let best=-1,bd=12;const v=new THREE.Vector3(),w=new THREE.Vector3();
+  for(let e=0;e<D.elems.length;e++){if(!visible(e))continue;const el=D.elems[e];
+    v.set(...D.nodes[el.i]).project(camera);w.set(...D.nodes[el.j]).project(camera);
+    const ax=(v.x+1)/2*r.width,ay=(1-v.y)/2*r.height,bx=(w.x+1)/2*r.width,by=(1-w.y)/2*r.height,px=ev.clientX-r.left,py=ev.clientY-r.top;
+    const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L2)),d=Math.hypot(ax+t*dx-px,ay+t*dy-py);
+    if(d<bd&&v.z<1&&w.z<1){bd=d;best=e}}
+  sel=best;showSel();rebuild()}
+function showSel(){
+  if(sel<0){$("#sel").innerHTML='<span class="note">部材をクリックしてください</span>';return}
+  const el=D.elems[sel],ns=D.nst,cname=$("#case").value;
+  let h=`<b>${el.s}</b>（${TYPE[el.t][0]}・${el.m}・${el.lv||""}）<br><span class="note">${el.sec}、長さ ${el.L.toFixed(0)} mm`;
+  if(el.ri||el.rj)h+=`、剛域 ${el.ri.toFixed(0)}／${el.rj.toFixed(0)}`;if(el.phi&&el.phi!==1)h+=`、床による剛性増大 φ=${el.phi}`;
+  h+=`</span><table><tr><th>位置</th><th>N</th><th>Qy</th><th>Qz</th><th>T</th><th>My</th><th>Mz</th></tr>`;
+  for(let s=0;s<ns;s++){const x=el.L*s/(ns-1);h+=`<tr><td>${x.toFixed(0)}</td>`+[0,1,2,3,4,5].map(k=>`<td>${C.st[(sel*ns+s)*6+k].toFixed(1)}</td>`).join("")+"</tr>"}
+  h+=`</table><div class="note">${cname}。i 端から mm、力 kN・モーメント kN·m（局所軸：x＝材軸、y＝幅、z＝せい。N は引張が正、My・Mz は −z・−y 側（梁では下端）が引張のとき正）</div>`;
+  $("#sel").innerHTML=h}
+function fill(){
+  $("#empty").style.display="none";
+  $("#project").textContent=D.name;
+  const xs=D.nodes.map(p=>p[0]),ys=D.nodes.map(p=>p[1]),zs=D.nodes.map(p=>p[2]);
+  const mn=[Math.min(...xs),Math.min(...ys),Math.min(...zs)],mx=[Math.max(...xs),Math.max(...ys),Math.max(...zs)];
+  D.span=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])||10000;D.zmin=mn[2];D.zmax=mx[2];
+  if(!fill.done){target.set((mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2);radius=D.span*3.4;placeCamera();fill.done=1}
+  const cs=$("#case"),cur=cs.value;cs.innerHTML="";
+  for(const [k,v] of Object.entries(D.combos))cs.add(new Option(k,k));
+  for(const [k,v] of Object.entries(D.case_names))cs.add(new Option(`${k}：${v}`,k));
+  if(cur)cs.value=cur;
+  const counts={};D.elems.forEach(e=>counts[e.t]=(counts[e.t]||0)+1);
+  $("#types").innerHTML=Object.keys(TYPE).filter(t=>counts[t]).map(t=>{if(show[t]===undefined)show[t]=true;return `<label class="chk"><input type="checkbox" data-t="${t}" ${show[t]?"checked":""}><span style="display:inline-block;width:10px;height:10px;background:#${TYPE[t][1].toString(16).padStart(6,"0")}"></span>${TYPE[t][0]}<span class="note" style="margin-left:auto">${counts[t]}</span></label>`}).join("");
+  $$("#types input").forEach(i=>i.onchange=()=>{show[i.dataset.t]=i.checked;rebuild()});
+  const st=D.stats;
+  // 先に判定のまとめ（どの欄を見ればよいか）。押すとその欄へ
+  const nDrift=D.drift.filter(r=>r.angle&&1/Math.abs(r.angle)<200).length,nChk=D.checks.filter(c=>c.err>1e-3).length,nW=D.warnings.length+(D.unstable&&D.unstable.length?1:0);
+  const pill=(n,ok,ng,id)=>`<a href="#${id}" class="pill ${n?"ng":"ok"}">${n?ng.replace("N",n):ok}</a>`;
+  $("#verdict").innerHTML=pill(nDrift,"変形角 1/200 以内","変形角 1/200 超え N 層","drift")+pill(nChk,"つり合い OK","つり合いの誤差 N 件","checks")+pill(nW,"注意なし","注意 N 件","warns");
+  $("#summary").innerHTML=`節点 ${st.nodes}・要素 ${st.elems}・支点 ${st.fixed}・剛床 ${st.diaphragms} 層<br>計算時間 ${(st.time.build+st.time.loads+st.time.solve).toFixed(1)} 秒`;
+  const dirs={X:[],Y:[]};D.drift.forEach(r=>dirs[r.dir].push(r));
+  let h="<table><tr><th class=l>方向</th><th class=l>層</th><th>δ mm</th><th>層間 mm</th><th>階高 mm</th><th>変形角</th></tr>";
+  for(const ax of ["X","Y"])for(const r of dirs[ax]){const inv=r.angle?1/Math.abs(r.angle):Infinity;h+=`<tr><td class=l>${ax}</td><td class=l>${r.level}</td><td>${r.delta.toFixed(2)}</td><td>${r.drift.toFixed(2)}</td><td>${r.h.toFixed(0)}</td><td class="${inv<200?"ng":""}">1/${isFinite(inv)?inv.toFixed(0):"∞"}</td></tr>`}
+  $("#drift").innerHTML=h+"</table><div class=note>1/200 を超えると赤（令 82 条の 2）。層の変位は層の節点の平均。</div>";
+  h="<table><tr><th class=l>荷重</th><th>荷重 kN</th><th>反力 kN</th><th>誤差</th></tr>";
+  for(const c of D.checks){const i=c.case[0]==="E"?(c.case==="EX"?0:1):2;h+=`<tr><td class=l>${c.case}</td><td>${(c.P[i]/1e3).toFixed(1)}</td><td>${(c.R[i]/1e3).toFixed(1)}</td><td class="${c.err>1e-3?"ng":""}">${c.err.toExponential(1)}</td></tr>`}
+  $("#checks").innerHTML=h+"</table>";
+  $("#warns").innerHTML=(D.warnings.length?D.warnings.map(w=>`<div class=warn>・${String(w).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</div>`).join(""):"<span class=note>なし</span>")+
+    (D.unstable&&D.unstable.length?`<div class=warn>・部材で支えられていない力の大きい節点（不安定の疑い）${D.unstable.length} か所：`+D.unstable.slice(0,6).map(u=>`(${u.xyz.join(", ")}) ${u.members.join("・")}`).join("／")+"</div>":"");
+  const rz=D.zmax-D.zmin||1;zr=[D.zmin+rz*$("#zlo").value/1000,D.zmin+rz*$("#zhi").value/1000];
+  C=combo(cs.value);rebuild();showSel()}
+// ---- 解析の条件（7 章）
+const SRC={read:"読込",user:"変更",default:"既定",none:"未設定"};let condOpen="04";
+function condHtml(chs){return chs.map(c=>`<div class="ch ${c.no===condOpen?"open":""}" data-no="${c.no}"><div class="hd"><span class="no">${c.no}</span>${esc(c.title)}<span class="st">${esc(c.sub)}</span></div><div class="bd">${c.items.map(condItem).join("")}</div></div>`).join("")}
+function condItem(it){const tag=`<span class="src s-${it.src}">${SRC[it.src]||""}</span>`;
+  if(it.kind==="table"){const cols=it.cols||{},opt=it.options||{};
+    const cell=(r,v,j)=>{const c=cols[j];if(!c)return `<td>${esc(v==null?"":typeof v==="number"?v.toLocaleString():v)}</td>`;
+      const at=`data-tb="${it.table}" data-id="${esc(String(r[0]))}" data-col="${c}"`;
+      if(opt[j])return `<td><select ${at}>${opt[j].map(([a,l])=>`<option value="${esc(a)}"${String(a)===String(v)?" selected":""}>${esc(l)}</option>`).join("")}</select></td>`;
+      return `<td><input class="tc" ${at} value="${esc(v==null?"":String(v))}"></td>`};
+    const ur=new Set(it.user_rows||[]),dl=new Set((it.deletable||[]).map(String));
+    const tr=(r,i)=>`<tr class="${ur.has(i)?"ur":""}">${r.map((v,j)=>cell(r,v,String(j))).join("")}${dl.size?`<td>${dl.has(String(r[0]))?`<button class="xd" data-del="${it.table}" data-id="${esc(String(r[0]))}" title="この行を消す">×</button>`:""}</td>`:""}</tr>`;
+    return `<div class="sub"><span>${esc(it.label)}</span>${tag}</div>${it.rows.length?`<div class="ctw"><table class="ct"><tr>${it.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${it.rows.map(tr).join("")}</table></div>`:""}${it.add?`<button data-add="${it.table}" data-prompt="${esc(it.add_prompt||"")}">${esc(it.add)}</button>`:""}${it.action?`<button data-act="${it.action}">${esc(it.action_label||"")}</button>`:""}${it.note?`<div class="note">${esc(it.note)}</div>`:""}`}
+  let ctl;const v=it.value;
+  if(!it.edit)ctl=`<span class="v">${esc(v==null||v===""?"—":typeof v==="number"?v.toLocaleString():v)}${it.unit?" "+esc(it.unit):""}</span>`;
+  else if(it.kind==="bool")ctl=`<select data-k="${it.key}"><option value="true"${v?" selected":""}>する</option><option value="false"${v?"":" selected"}>しない</option></select>`;
+  else if(it.kind==="select")ctl=`<select data-k="${it.key}">${it.options.map(([a,l])=>`<option value="${esc(String(a))}"${String(a)===String(v)?" selected":""} title="${esc(l)}">${esc(l)}</option>`).join("")}</select>`;
+  else ctl=`<input type="${it.kind==="num"?"number":"text"}" step="any" data-k="${it.key}" value="${v==null?"":esc(String(v))}" placeholder="未設定">`;
+  return `<div class="ci ${it.src}"><span>${esc(it.label)}${it.unit&&it.edit?`（${esc(it.unit)}）`:""}</span>${ctl}${tag}</div>${it.note?`<div class="note">${esc(it.note)}</div>`:""}`}
+function condShow(d){if(!d.chapters||!d.chapters.length){$("#cond").innerHTML=`<p class="note">モデルを読み込むと条件が出ます</p>`;return}
+  $("#cond").innerHTML=condHtml(d.chapters);
+  $$("#cond .ch>.hd").forEach(h=>h.onclick=()=>{const c=h.parentElement,on=!c.classList.contains("open");$$("#cond .ch").forEach(x=>x.classList.remove("open"));if(on){c.classList.add("open");condOpen=c.dataset.no}else condOpen=null});
+  $$("#cond [data-tb]").forEach(el=>el.onchange=()=>condSet({table:el.dataset.tb,id:el.dataset.id,col:el.dataset.col,value:el.value}));
+  $$("#cond [data-act]").forEach(el=>el.onclick=()=>condSet({action:el.dataset.act}));
+  $$("#cond [data-add]").forEach(el=>el.onclick=()=>{let name=null;if(el.dataset.prompt){name=prompt(el.dataset.prompt);if(!name)return}condSet({action:"add",table:el.dataset.add,name})});
+  $$("#cond [data-del]").forEach(el=>el.onclick=()=>condSet({action:"del",table:el.dataset.del,id:el.dataset.id}));
+  $$("#cond [data-k]").forEach(el=>el.onchange=()=>{let v=el.value;if(el.tagName==="SELECT"&&(v==="true"||v==="false"))v=v==="true";else if(el.type==="number")v=v===""?null:+v;else if(v==="")v=null;condSet({key:el.dataset.k,value:v})})}
+async function condLoad(){try{condShow(await (await fetch("/api/conditions")).json())}catch(e){}}
+async function condSet(b){const r=await fetch("/api/conditions",{method:"POST",body:JSON.stringify(b)});const d=await r.json();if(d.error){alert(d.error);return condLoad()}condShow(d)}
+$("#condundo").onclick=async()=>{const r=await (await fetch("/api/undo",{method:"POST"})).json();if(r.error)alert(r.error);condLoad()};
+$("#condreset").onclick=()=>{if(confirm("直した解析の条件を全部、読み込んだ値に戻します"))condSet({reset:true})};
+async function load(){condLoad();
+  const r=await fetch("/api/analysis");const d=await r.json();
+  if(d&&d.nodes){D=d;fill()}
+  else{const m=await (await fetch("/api/model")).json();$("#project").textContent=m&&m.project?m.project.name:"モデル未読込";$("#run").disabled=!(m&&m.project)}}
+$("#run").onclick=async()=>{
+  const opts={};      // 条件は左の 7 章（サーバーがモデルに持つ値を使う）
+  $("#busy").classList.add("on");$("#run").disabled=true;
+  try{const r=await fetch("/api/analysis/run",{method:"POST",body:JSON.stringify(opts)});const d=await r.json();if(d.error)throw new Error(d.error);D=d;sel=-1;fill()}
+  catch(e){alert("解析できませんでした：\n"+e.message)}
+  finally{$("#busy").classList.remove("on");$("#run").disabled=false}};
+$("#case").onchange=()=>{C=combo($("#case").value);rebuild();showSel()};
+$("#qty").onchange=rebuild;$("#scale").oninput=rebuild;
+["#zlo","#zhi"].forEach(id=>$(id).oninput=()=>{if(!D)return;const rz=D.zmax-D.zmin||1;zr=[D.zmin+rz*$("#zlo").value/1000,D.zmin+rz*$("#zhi").value/1000];rebuild()});
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><script src="/_tectra/boot.js"></script>
+<title>TECTRA — 構造BIM一貫ツール</title>
+<link rel="icon" href="tectra.ico?v=f13e237b"><link rel="apple-touch-icon" href="tectra.png?v=f13e237b">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body class="lay-a">
+<header>
+  <h1 class="brand" title="TECTRA — 構造BIM一貫ツール"><span class="logo">TECTRA</span></h1><span id="ver" class="ver" title="ツールの版">—</span>
+  <div id="project">モデル未読込</div><button id="warnchip" hidden title="読み込みの注意を見る（ファイル タブ）"></button>
+  <button id="docstate" class="docstate" hidden aria-live="polite"></button>
+  <input id="file" type="file" accept=".csv,.mgt,.mgtx,.3dm,.stb,.json" hidden>
+  <a class="btn" href="/help.html" target="_blank" title="使い方を別のタブで開きます">使い方</a>
+  <a class="btn" id="scbtn" title="ショートカット（短縮名・キー）の設定">ショートカット</a>
+  <a class="btn" href="/api/kit" title="ほかの PC に入れるための一式（AI に読ませると導入まで進めます）">導入キット</a>
+  <span class="sep"></span><button id="quit" title="ツールを止めます（タスクバーの TECTRA から起動したときは、窓を閉じても裏で動いたままなので）">終了</button>
+  <span class="mobonly"><button id="mLeft" title="表示する部材・層">表示</button><button id="mRight" title="選んだ部材">部材</button></span>
+</header>
+<nav>
+  <button data-tab="tfile" title="モデルを開く・保存・書き出し・モデルの中身">ファイル</button>
+  <span class="ntab-sep"></span><button data-tab="t3d" class="on" title="部材を直す（BIM）。伏図・軸組図・3D は同じモデルを見ています">モデル</button>
+  <button data-tab="tinp" title="解析の入力条件（荷重・スパン・部材・材料・境界条件・剛床）を計算データと並べて確かめ、梁端の結合状態を直す">入力条件</button>
+  <button data-tab="tdraw">図面</button>
+  <button data-tab="tana" title="立体フレームの線形静的解析。解析を回したあと、サブタブの「応力図」で通りごとの応力図">解析</button>
+  <button data-tab="treb" title="RC の柱・梁の鉄筋の 3D と干渉の確かめ">配筋干渉チェック</button>
+  <button data-tab="tgrid" class="subnav" hidden>層・通り芯</button>
+  <button data-tab="tsec" class="subnav" hidden>断面</button>
+  <button data-tab="tfound" class="subnav" hidden>基礎・杭</button>
+  <button data-tab="tqty" class="subnav" hidden>積算</button>
+  <button data-tab="tfrc" class="subnav" hidden>応力図</button>
+  <span id="modebadge" hidden></span>
+</nav>
+<main>
+  <aside id="left">
+    <h2>ビュー</h2><div id="bimtree" class="empty">—</div>
+    <h2>表示する部材</h2><div id="types" class="empty">—</div>
+    <h2>層・階</h2><div id="levels" class="empty">—</div>
+    <h2 class="rebkeep">鉄筋の干渉（3D）</h2>
+    <div id="rebox" class="empty rebkeep">左の帯の「配筋干渉チェック」を開くと、RC の柱・梁の鉄筋を組み立てて干渉を調べます</div>
+    <h2>重ねたデータ（意匠など）</h2>
+    <div id="ovbox">
+      <div class="ovopt"><label>平面図の高さ <select id="ovz"><option value="0">0</option></select></label>
+        <label>OBJ・STL の単位 <select id="ovunit"><option value="1">mm</option><option value="10">cm</option><option value="1000">m</option></select></label></div>
+      <button id="ovadd">意匠データを重ねる…</button><input id="ovfile" type="file" accept=".3dm,.ifc,.dxf,.dwg,.obj,.stl,.gltf,.glb,.skp" multiple hidden>
+      <p class="legend">Rhino 3dm・IFC・DWG/DXF・OBJ・STL・glTF。構造のモデルは変えず、表示だけ重ねます</p>
+      <div id="ovlist"></div>
+    </div>
+  </aside>
+  <section id="center">
+    <div id="tfile" class="tab">
+      <div class="fcol">
+        <h3>開く</h3>
+        <div class="frow"><button id="open" class="primary">モデルを開く…</button><span class="legend">SS7 入力CSV・midas .mgt・Rhino .3dm・ST-Bridge .stb・保存したモデル .json。SS7 の .ikn や大きな 3dm は 3D タブの欄にパスを入れて読み込みます</span></div>
+        <h3>保存</h3>
+        <div class="frow"><a class="btn" data-ex="json">モデル保存</a><span class="legend">編集・鉄筋の調整も入ります（.kozobim.json）。次回は「モデルを開く」で続きから</span></div>
+        <h3>アップデート</h3>
+        <div class="frow"><button id="updbtn" disabled>アップデート</button><span class="legend" id="updinfo">確かめています…</span></div>
+        <div class="legend" id="updnews"></div>
+        <h3>書き出し</h3>
+        <table class="extable"><tbody>
+          <tr><td><a class="btn" data-ex="ifc">IFC（BIM）</a></td><td class="legend">Revit・Archicad などへ</td></tr>
+          <tr><td><a class="btn" data-ex="ifcrebar">IFC（鉄筋入り）</a></td><td class="legend">RC の柱・梁の鉄筋（3D で調整した位置）を IfcReinforcingBar で入れます</td></tr>
+          <tr><td><a class="btn" data-ex="dxf">図面 DXF</a></td><td class="legend">図面タブの全図面。縮尺・書式は図面タブの設定</td></tr>
+          <tr><td><a class="btn" data-ex="dwg">図面 DWG</a></td><td class="legend">同上（ODA File Converter が要ります）</td></tr>
+          <tr><td><a class="btn" data-ex="3dm">Rhino 3dm</a></td><td class="legend">Rhino へ</td></tr>
+          <tr><td><a class="btn" data-ex="stb">ST-Bridge</a></td><td class="legend">ST-Bridge 2.0.1（SS7 などへ）。柱・梁・ブレース・床・壁と断面の形。配筋・基礎・杭は入りません</td></tr>
+          <tr><td><a class="btn" data-ex="csv">数量 CSV</a></td><td class="legend">鉄骨 t・コンクリート m3</td></tr>
+          <tr><td><a class="btn" data-ex="rebar">配筋チェック CSV</a></td><td class="legend">配筋タブの指摘の一覧</td></tr>
+          <tr><td><a class="btn" data-ex="clash">鉄筋干渉 CSV</a></td><td class="legend">3D の「鉄筋と干渉」の結果</td></tr>
+          <tr><td><a class="btn" data-ex="rebarjoints">接合部の配筋図 DXF</a></td><td class="legend">干渉の多い接合部（40 か所まで）の平面・立面の配筋詳細図（1/20、鉄筋は外径の太さ、寸法なし）</td></tr>
+
+          <tr><td><a class="btn" data-ex="rebarlist">加工帳 CSV</a></td><td class="legend">鉄筋の形・辺の寸法（芯）・切断長・本数・重量（層・符号ごと。継手の位置で切り分け）</td></tr>
+        </tbody></table>
+      </div>
+      <div class="fcol">
+        <h3>モデルの中身</h3><div id="stats" class="empty">—</div>
+        <h3>読み込みの注意</h3><div id="warnbox"><ul id="warnings"><li style="color:var(--sub)">モデルを読み込むと出ます</li></ul></div>
+      </div>
+    </div>
+    <div id="t3d" class="tab on">
+      <div id="bimbar" hidden>
+        <div class="tg"><button class="ib" id="bbSel" data-t="sel" data-ic="select" title="選択（Esc）。図をクリック、囲むと複数。Shift・Ctrl で足す。1 本選ぶと端に青い四角（掴んで付け替え）"></button><button class="ib" id="bbMulti" data-ic="multi" title="足して選ぶ（入：押した部材を選択に足す・もう一度押すと外す。Shift・Ctrl を押しながらと同じ）"></button><button class="ib" id="bbMove" data-t="move" data-ic="move" title="移動（M）：基点 → 目的点をクリック。距離や X Y Z を打ってもよい"></button><button class="ib" id="bbCopy" data-t="copy" data-ic="copy" title="複写（CO）：基点 → 目的点をクリック"></button><button class="ib" id="bbAlign" data-t="align" data-ic="align" title="位置合わせ（AL）：基準の通り芯・梁 → 揃える部材"></button><button class="ib" id="bbDel" data-ic="trash" title="削除（E・Delete）"></button><button class="ib" id="bbFollow" data-ic="link" title="つながる部材も一緒に動かす（入：柱を動かすと梁の端もついてくる／切：選んだ部材だけ動かす）"></button><button class="ib" id="bbSnap" data-ic="magnet" title="吸い付き（入：部材の端・通り芯・層の線に吸い付く／切：吸い付かず、10 刻みで置く）"></button><button class="ib" id="bbOrtho" data-ic="ortho" title="直交（入：1 点目からまっすぐ横・縦に置く。F8）"></button></div>
+        <div class="tg"><button class="ib" id="bbHide" data-ic="eyeoff" title="隠す（選んだ部材を一時的に隠す。モデルは変わりません）"></button><button class="ib" id="bbIso" data-ic="iso" title="これだけ表示（選んだ部材のほかを一時的に隠す）"></button><button class="ib" id="bbShow" data-ic="eye" title="全部表示" disabled></button></div>
+        <div class="tg"><button class="ib" id="bbAddcolumn" data-t="addcolumn" data-ic="column" title="柱を足す：断面を選んで、図をクリック"></button><button class="ib" id="bbAddgirder" data-t="addgirder" data-ic="girder" title="大梁を足す：断面を選んで、図をクリック"></button><button class="ib" id="bbAddbeam" data-t="addbeam" data-ic="beam" title="小梁を足す：断面を選んで、図をクリック"></button><button class="ib" id="bbAddslab" data-ic="slab" title="床を足す（次の版で入ります。今は 3D の「部材を追加」）" disabled></button><button class="ib" id="bbAddwall" data-ic="wall" title="壁を足す（次の版で入ります。今は 3D の「部材を追加」）" disabled></button><button class="ib" id="bbAddbrace" data-t="addbrace" data-ic="brace" title="ブレースを足す：断面を選んで、図をクリック"></button><button class="ib" id="bbAddfooting" data-ic="footing" title="基礎を足す（次の版で入ります。今は 3D の「部材を追加」）" disabled></button></div>
+        <div class="tg"><button class="ib" id="bbUndo" data-ic="undo" title="元に戻す（Ctrl+Z）" disabled></button><button class="ib" id="bbRedo" data-ic="redo" title="やり直し（Ctrl+Y）" disabled></button></div>
+        <span class="sp"></span>
+        <div class="bseg" id="bimlay"><button data-l="plan" data-ic="vprop" data-s="18" title="図だけ（3D を隠す）"></button><button data-l="both" data-ic="vsplit" data-s="18" title="図と 3D を並べる"></button><button data-l="3d" data-ic="cube" data-s="18" title="3D だけ"></button></div>
+        <div class="bseg"><button class="on" title="BIM：部材を直す（位置・断面・追加・削除）。3D・図面・数量に反映します">BIM</button><button id="bbCad" title="図面の編集へ移る（CAD：図面の見た目を仕上げる。モデルは変わりません）">CAD</button></div>
+      </div>
+      <div id="bimopt" hidden><span id="boAdd"><b id="boName"></b><span>を足す</span><select id="boSec" title="足す部材の断面"></select></span><span id="boGrid"><b id="boGridName"></b><label class="chk" title="入：後ろの通り（上の層）も同じだけ動かす＝このスパン（階高）だけ変わる／切：この通り（層）だけ動かす"><input type="checkbox" id="boCarry" checked> 後ろも一緒に送る</label></span></div>
+      <div id="bimbody">
+        <div id="selchip" hidden aria-live="polite"></div>
+        <div id="bimplan" hidden><div class="vt" id="bimtitle"></div><button id="bimfit" class="vb" data-ic="fit" data-s="16" title="全体を表示（何もない所をダブルクリックでも）"></button><button id="bimdwgb" title="入：図面タブと同じ伏図・軸組図（符号の置き場所・柱面で止めた梁・寸法）で見る／切：編集用の簡単な表示（通り芯・層を動かすときなど）">図面の表示</button><svg id="bimsvg"></svg><div id="bimhud" hidden></div><div id="bimctx" hidden></div><div id="bimlp"></div><div id="bimpick" title="選べる種類（切ると、クリックしても囲んでも選ばれない）"><button class="ib on" data-g="column" data-ic="column" data-s="16" title="柱を選べる／選べない"></button><button class="ib on" data-g="girder" data-ic="girder" data-s="16" title="大梁・基礎梁・片持梁を選べる／選べない"></button><button class="ib on" data-g="beam" data-ic="beam" data-s="16" title="小梁を選べる／選べない"></button><button class="ib on" data-g="brace" data-ic="brace" data-s="16" title="ブレース・その他を選べる／選べない"></button><button class="ib on" data-g="slab" data-ic="slab" data-s="16" title="床を選べる／選べない"></button></div></div>
+        <div id="bim3d">
+      <canvas id="cv"></canvas>
+      <div id="views" hidden>
+        <button data-v="iso">全体</button><button data-v="top">上から</button><button data-v="x">X 方向</button><button data-v="y">Y 方向</button><button data-v="grid" title="通りを選んで、その通りの架構だけを正面から見る">軸組</button><button data-v="level" title="層を選んで、その層の梁・床と下の柱だけを上から見る">伏図</button>
+      </div>
+      <div id="slicebar" hidden><button id="slprev" title="前の通り（層）">◀</button><div class="fgrids" id="slchips"></div><button id="slnext" title="次の通り（層）">▶</button><button id="sloff" title="全体の表示に戻す">×</button></div>
+      <div id="tools" hidden>
+        <button id="tbRebar" title="配筋干渉チェックのタブへ移り、RC の柱・梁の鉄筋を 3D で出して干渉を調べます">鉄筋と干渉 →</button>
+        <button id="tbAdd" title="2 点をクリックして部材を追加します">部材を追加</button>
+        <button id="tbDia" title="節点をクリックして剛床から外す／戻す（計算の既定は全部剛床）">剛床の解除</button>
+        <button id="tbClip" title="選んだ干渉・部材のまわりだけ表示します" disabled>切り抜き解除</button>
+        <button id="tbUndo" title="Ctrl+Z" disabled>元に戻す</button><button id="tbRedo" title="Ctrl+Y" disabled>やり直し</button>
+      </div>
+      <div id="mode"></div>
+      <div id="hint" hidden>左ドラッグ：回転　右ドラッグ：移動　ホイール：拡大縮小　クリック：選択　キー入力：コマンド行　Shift＋ドラッグ：選んだ部材を水平に移動（50 刻み）　Delete：削除</div>
+        </div>
+      <div id="cmdbar" hidden><span id="cmdprompt" title="Rhino・AutoCAD のように、どこでキーを打ってもここに入ります">コマンド:</span><input id="cmdin" autocomplete="off" spellcheck="false" placeholder="例: 選択 2FL 大梁 X3 ／ move 0 0 -100 ／ girder 2FL/G1 X2 Y1 X3 Y1 2FL ／ help（Enter・Space で直前を繰り返し、Esc で取り消し）"><button id="cmdgo" title="決定（Enter）">決定</button><div id="cmdsug"></div><div id="cmdlog"></div></div>
+      </div>
+      <div id="drop">
+        <div class="big">構造のモデルを読み込んで始めます</div>
+        <div style="color:var(--sub)">SS7 入力CSV <code>.csv</code>・midas <code>.mgt</code>・Rhino <code>.3dm</code>・ST-Bridge <code>.stb</code>・保存したモデル <code>.json</code> をこの画面にドロップ</div>
+        <div class="steps"><div class="step"><b><span class="n">1</span>モデルを開く</b><p>ドロップするか、下にパスを入れて「読み込む」。SS7 の物件フォルダ .ikn や大きな 3dm はパスで（SS7 本体は閉じておく）</p></div>
+          <div class="step"><b><span class="n">2</span>読み込みの注意を見る</b><p>読めなかった項目・仮に決めた値が、上の帯に件数で出ます</p></div>
+          <div class="step"><b><span class="n">3</span>図面を出す</b><p>左の「図面」で伏図・軸組図・リストを見て、DXF・DWG に書き出します</p></div></div>
+        <div id="pathrow"><input id="path" type="text" placeholder="C:\…\物件.ikn または …\モデル.3dm"><input id="layer" type="text" placeholder="3dm のレイヤ（任意）" style="max-width:170px"><button id="loadpath" class="primary">読み込む</button></div>
+        <div id="newrow">または <button id="newopen" title="通り芯（名前と間隔）と層（名前と階高）を入れて、部材の無いモデルから始めます">新しく作る（通り芯・層を入れる）</button></div>
+        <div id="newbox" hidden data-xlroot></div>
+      </div>
+    </div>
+    <div id="tdraw" class="tab"><div id="sheetside" data-pane="list">
+      <div id="sidetabs"><button data-pane="list" class="on" title="図面の一覧">図面</button><button data-pane="set" title="特記事項・縮尺・図枠・図面の設定・書式・図面の手直し">設定・手直し</button></div>
+      <div id="sidepane-list"><input id="sheetq" type="search" placeholder="図番・図名で探す（例 S-03、2FL、軸組）" aria-label="図番・図名で探す" hidden><div id="sheetstale" hidden aria-live="polite"></div><div id="sheetlist"><span class="empty">モデルを読み込むと図面ができます</span></div></div>
+      <div id="sidepane-set">
+      <details id="dedit" open hidden><summary>図面の手直し <span id="edcount" style="font-weight:400"></span></summary>
+        <div id="edprops"></div>
+        <div id="edsel" class="legend">図の符号・文字・線をクリックで選びます</div>
+        <div id="edtools" class="row" hidden><input id="edtext" type="text" style="flex:1" placeholder="新しい文字"><button id="edtextok" class="primary small">書き換え</button></div>
+        <div id="edtools2" class="row" hidden><button id="edhide" class="small">隠す（Delete）</button><button id="edback" class="small" title="選んだものの手直しを消して元の図に">手直しを消す</button></div>
+        <div class="row" style="flex-wrap:wrap;gap:3px"><button class="small" data-cmd="MOVE" title="M">移動 M</button><button class="small" data-cmd="ERASE" title="E・Delete">削除 E</button><button class="small" data-cmd="TEXTEDIT" title="ED・ダブルクリック">文字編集 ED</button>
+          <button class="small" data-cmd="TEXT" title="DT">文字 DT</button><button class="small" data-cmd="LINE" title="L">線 L</button><button class="small" data-cmd="QLEADER" title="LE">引出線 LE</button><button class="small" data-cmd="DIMLINEAR" title="DLI">寸法 DLI</button><button class="small" data-cmd="REV" title="REV">変更記号 REV</button>
+          <button class="small" data-cmd="UNDO" title="U・Ctrl+Z">元に戻す U</button><button class="small" data-cmd="REDO" title="Ctrl+Y">やり直し</button></div>
+        <div class="row" style="flex-wrap:wrap;gap:3px"><button class="small" data-cmd="COPY" title="CO">複写 CO</button><button class="small" data-cmd="ROTATE" title="RO">回転 RO</button><button class="small" data-cmd="MIRROR" title="MI">鏡像 MI</button><button class="small" data-cmd="OFFSET" title="O">オフセット O</button>
+          <button class="small" data-cmd="TRIM" title="TR">トリム TR</button><button class="small" data-cmd="EXTEND" title="EX">延長 EX</button><button class="small" data-cmd="EXPLODE" title="X">分解 X</button><button class="small" data-cmd="MATCHPROP" title="MA">プロパティコピー MA</button></div>
+        <div class="row" style="flex-wrap:wrap;gap:3px"><button class="small" data-cmd="CIRCLE" title="C">円 C</button><button class="small" data-cmd="ARC" title="A">円弧 A</button><button class="small" data-cmd="PLINE" title="PL">ポリライン PL</button><button class="small" data-cmd="HATCH" title="H">ハッチ H</button>
+          <button class="small" data-cmd="DIMBASELINE" title="DBA">並列寸法 DBA</button><button class="small" data-cmd="DIMCONTINUE" title="DCO">直列寸法 DCO</button><button class="small" data-cmd="DIMANGULAR" title="DAN">角度寸法 DAN</button><button class="small" data-cmd="INSERT" title="I">ブロック挿入 I</button>
+          <select id="edblk" title="挿入するブロック" style="max-width:10em"></select></div>
+        <div class="row"><label>足すもの <select id="edanchor" title="図に付ける：図といっしょに動く（縮尺を変えても同じ部材の所）。用紙に付ける：用紙の同じ場所"><option value="model">図に付ける</option><option value="paper">用紙に付ける</option></select></label></div>
+        <div class="row"><select id="edrev" style="flex:1" title="今の改訂。足したもの・手直しにこの番号が付きます"></select><button id="edrevadd" class="small" data-cmd="REVNEW">改訂を足す</button></div>
+        <details id="edlayers" open><summary>画層</summary><div id="edlaylist"></div></details>
+        <div id="edlist" style="max-height:260px;overflow:auto"></div>
+        <div id="edlost"></div>
+        <p class="legend">IJCAD・AutoCAD と同じ操作です。コマンド（M・E・DT・L・LE・DLI・REV・ED・U）を打って Enter（Space・右クリックも Enter）。先に選んでからでも、コマンドのあとに選んでも使えます。クリックで選ぶ・Shift＋クリックで外す・何も無い所から左→右に囲むと窓選択、右→左は交差選択。選ぶと青い四角（グリップ）が出ます。グリップをクリックすると赤くなり、動かしてクリック（または距離を打って Enter）で置きます。線の端のグリップは図面の線だけを伸び縮みさせ（モデルは変えない）、中点・符号のグリップは移動。掴んでいる間は Space でストレッチ ⇔ 移動。本体のドラッグでは動きません。F3 スナップ（端点・中点・交点・中心・挿入点）、F8 直交、F12 ダイナミック入力（カーソル横の距離・角度）。下の帯のボタンでも切り替えられます。点は x,y・@dx,dy・@距離&lt;角度（用紙の mm）でも入れられます。Esc でキャンセル、中ボタンのドラッグで画面を動かす、ホイールで拡大縮小。手直しは部材について動き、モデルを読み直しても残ります。動かした符号がほかと重なると赤い枠。当てはまらなくなった手直しは赤で出します</p></details>
+      <details id="notesedit" open hidden><summary>特記事項 <span id="noteskey" style="font-weight:400"></span></summary>
+        <select id="notessel" hidden style="margin:4px 0;width:100%"></select>
+        <textarea id="notestext" rows="9" spellcheck="false"></textarea>
+        <div class="row"><button id="notessave" class="primary small">反映</button><button id="notesreset" class="small">自動に戻す</button></div>
+        <p class="legend">1 行 1 項目、「区分|文」（区分は省略可）。記号は文の先頭に [継手] [ダイアフラム] [矢印] [開口]。伏図は図ごと、軸組図は全通り共通</p></details>
+      <details id="dbx"><summary>鉄骨梁のスタッド・継手</summary>
+        <div id="bxtable" style="max-height:320px;overflow:auto"></div>
+        <div class="row"><button id="bxsave" class="primary small">反映</button></div>
+        <p class="legend">計算データに無い値を鉄骨梁断面リストに入れます。スタッドは「2-φ16@200」のように。継手は、計算データに継手の値が無い梁（片持梁など）に、同じ継手を使う大梁の符号を選びます</p></details>
+      <details id="dslab"><summary>床の段差（スラブ天端レベル）</summary>
+        <div id="slabtable"></div>
+        <div class="row"><button id="slabadd" class="small">行を足す</button><button id="slabsave" class="primary small">反映</button></div>
+        <p class="legend">計算データには床の高さが無いので、ここで入れます。範囲は空（その層の床全部）、床符号（S1x）、通り芯の区画（X6-X7/Y5-Y6）、両方なら空白で区切ります。「ピット」を入れるとピットスラブ（二重床の下のスラブ）だけに当たります。天端は FL からの値（-20 など）。下の行ほど優先です。伏図にレベルごとの柄と特記の凡例を描き、3D・IFC の床の高さも動かします</p></details>
+      <details id="dskew"><summary>振れた通り芯</summary>
+        <div id="skewtable"></div>
+        <div class="row"><button id="skewsave" class="primary small">反映</button><button id="skewreset" class="small">候補に戻す</button></div>
+        <p class="legend">斜めの大梁・基礎梁と柱の並びから出した通り芯の候補です（計算データは節点のずれだけで、振れた部分の通り芯を持たないため）。名前を直し、使わないものは外してください。伏図に通り芯・丸・寸法、振れた通りごとに軸組図を描きます。「逆向き」は軸組図の左右を入れ替えます</p></details>
+      <details id="dsym"><summary>符号の書き換え</summary>
+        <div class="row"><input id="symfilter" type="text" placeholder="絞り込み（例 G45）" style="flex:1"><button id="symsave" class="primary small">反映</button></div>
+        <div id="symtable" style="max-height:320px;overflow:auto"></div>
+        <p class="legend">計算データの符号を図面だけ書き換えます（3D・IFC・数量は元のまま）。同じ新しい符号を入れると統一できます。空にすると元に戻ります。モデルに入るので「モデル保存」で残ります</p></details>
+      <details id="dsteel"><summary>鉄骨の詳細図</summary>
+        <div class="legend">架構詳細図を出す通り</div><div id="fdgrids" class="row" style="flex-wrap:wrap;gap:2px 10px"></div>
+        <label class="row"><input type="checkbox" id="colref"> 鉄骨柱基準図（1 枚）</label>
+        <p class="legend">軸組図を開いて上の「架構詳細図」でも選べます。部材の大きさ・継手はモデルの値、継手の位置・ダイアフラムの板厚などは特記の決まり（図の特記事項で直せます）</p></details>
+      <details id="dset"><summary>縮尺・図枠・図面の設定</summary>
+        <div class="opth">用紙・縮尺</div>
+        <div class="row"><label>伏図 <select id="scplan"><option value="">自動</option><option value="50">1/50</option><option value="100">1/100</option><option value="150">1/150</option><option value="200">1/200</option><option value="250">1/250</option><option value="300">1/300</option><option value="400">1/400</option><option value="500">1/500</option><option value="600">1/600</option></select></label>
+        <label>軸組図 <select id="scframe"><option value="">自動</option><option value="50">1/50</option><option value="100">1/100</option><option value="150">1/150</option><option value="200">1/200</option><option value="250">1/250</option><option value="300">1/300</option><option value="400">1/400</option><option value="500">1/500</option><option value="600">1/600</option></select></label></div>
+        <p class="legend">自動は用紙に入る最大の縮尺（伏図は 1/200 まで、入らなければ通り芯で分ける）。DXF・DWG にも使います</p>
+      </details>
+      <details id="dset2"><summary>図面の細かい設定</summary>
+        <div class="framerow">図枠 <b id="framename">標準 A3</b><div class="row"><label class="btn small">物件の図枠を読込<input id="framefile" type="file" accept=".dxf,.dwg" hidden></label><button id="frameclear" class="small" hidden>標準に戻す</button></div></div>
+        <p class="legend" id="framenote"></p>
+        <div class="row"><label title="図面の右下の余白（図枠の外）に「TECTRA v版（コミット 日時）」を小さく入れます。図枠・表題欄は変えません。DXF・DWG にも入ります"><input type="checkbox" id="optvs"> 図面の右下にツールの版を小さく入れる</label></div>
+        <div class="row"><label title="RC の柱・梁・基礎などの配筋詳細図（1/30）を「配筋詳細図」の列に並べます。鉄筋の 3D を組むので数分かかります。裏で作り、出来るまではほかの図面を使えます。出来たら図面に入ります"><input type="checkbox" id="optrb"> 配筋詳細図を出す</label> <span class="legend" id="optrbst"></span></div>
+        <div class="opth">伏図</div>
+        <div class="row"><label>通り芯の寸法 <select id="optgd"><option value="main">主な通り芯だけ</option><option value="two">2 段（補助の通り芯も）</option></select></label>
+          <label><input type="checkbox" id="optss" checked> 伏図に床符号</label>
+          <label title="伏図ごとに一番多い床符号を特記の「特記なきスラブ符号」にして、区画には書かない"><input type="checkbox" id="optsd"> 多い床符号は特記に</label></div>
+        <div class="row"><label title="通り芯から基礎梁の両面までの寸法（400／400 など）。符号で幅が分かるので標準は書かない"><input type="checkbox" id="optfd"> 基礎伏図に梁幅の寸法</label></div>
+        <div class="row"><label>伏図の柱・壁 <select id="optpw"><option value="above">その階に立つもの（上の階）</option><option value="below">下の階のもの</option></select></label></div>
+        <div class="opth">通り・軸組図</div>
+        <div class="row"><label title="木造の軸組図の耐力壁の符号（EW1 など）。標準は書かず凡例で仕様を示す"><input type="checkbox" id="optww"> 木造の軸組図に耐力壁の符号</label></div>
+        <div class="row"><label>軸組図の通り <input id="optfr" placeholder="空欄は全部（例 1,4,11,A,D）" style="width:14em"></label></div>
+        <div class="row" role="group" aria-labelledby="optcrossh"><span id="optcrossh">軸組図に描く直交する部材</span><span id="optcross"></span></div>
+        <div class="row"><label>描く補助の通り <input id="optaf" placeholder="空欄は描かない（例 X2+650,Y1a）" style="width:14em"></label></div>
+        <div class="opth">符号</div>
+        <div class="row"><label>柱の符号（伏図・軸組図） <select id="optpc"><option value="each">各階の伏図に全部</option><option value="lowest">一番下の伏図だけ</option></select></label></div>
+        <div class="row"><label>柱の符号の向き（伏図） <select id="optcc"><option value="rb">右下</option><option value="rt">右上</option><option value="lb">左下</option><option value="lt">左上</option></select></label></div>
+        <div class="opth">基礎</div>
+        <div class="row"><label title="読み込んだ基礎の断面に上端筋・はかま筋は無い。オンにすると、はかま筋を入れていない基礎に D13・本数はベース筋と同じを当てる（「基礎・杭」タブで入れた値が優先）"><input type="checkbox" id="opthk"> はかま筋の既定を当てる（D13・本数はベース筋と同じ）</label></div>
+        <div class="opth">レベル</div>
+        <div class="row"><label>GL <select id="optgll"><option value="">（書かない）</option></select></label>
+          <label>が GL+<input id="optglf" type="number" style="width:6em">mm</label>
+          <label>最高高さ GL+<input id="optgmx" type="number" style="width:6em">mm</label></div>
+        <div class="legend">FL と構造の層の差（計算データの層＝FL＋差。−100 なら FL−100）。梁符号の（ ）と「特記なき梁天端レベル」を FL からの値で書きます。空・0 は今まで通り</div>
+        <div id="optfl" class="row" style="flex-wrap:wrap;gap:2px 10px"></div>
+        <details class="sub"><summary>細かい設定（普段は触らない）</summary>
+          <div class="row"><label><input type="checkbox" id="optst" checked> 布基礎を描く（計算データの布基礎）</label></div>
+          <div class="row"><label>補助の通り芯の名前 <select id="optax"><option value="offset">主な通り芯からの距離（X1+5180）</option><option value="ss7">計算データの名前（X1a）</option></select></label></div>
+          <div class="row"><label>網掛け <select id="opthc"><option value="dark">濃い（色 252）</option><option value="light">薄い（色 254）</option></select></label></div>
+          <div class="row"><label>鉄骨梁リストの行の境 <select id="optsr"><option value="solid">実線</option><option value="dash">破線</option></select></label></div>
+          <div class="row"><label>鉄骨柱リスト <select id="optcl"><option value="auto">自動（入らなければ表形式）</option><option value="level">レベル図の形式</option><option value="table">表形式（階ごとの行）</option></select></label></div>
+        </details>
+      </details>
+      <details id="dstyle"><summary>図面の書式（参考CAD）</summary>
+        <div class="row"><select id="stsel" style="flex:1" title="保存してある書式"></select></div>
+        <div class="row"><label class="btn small">参考図を読込<input id="stfile" type="file" accept=".dxf,.dwg" multiple hidden></label><label class="btn small" id="staddl" hidden title="今の書式に参考図を足す（伏図・リスト・詳細図などを合わせるとレイヤがそろいます）">参考図を追加<input id="stadd" type="file" accept=".dxf,.dwg" multiple hidden></label>
+          <label>縮尺 1/<input id="stscale" type="number" min="1" placeholder="自動" style="width:4.5em" title="参考図の縮尺。空は自動（寸法の尺度・図枠・文字の大きさから）"></label></div>
+        <div id="stinfo" class="legend"></div>
+        <div id="stmap"></div>
+        <div id="stopts" class="row" style="flex-wrap:wrap;gap:4px 10px" hidden>
+          <label>文字の大きさ <input id="stfactor" type="number" step="0.05" min="0.5" max="2" style="width:4.5em"> 倍</label>
+          <label><input type="checkbox" id="stfont"> 参考図のフォント</label>
+          <label><input type="checkbox" id="stdim"> 参考図の寸法の形</label>
+          <button id="stsave" class="primary small">反映</button></div>
+        <p class="legend">自分の書式で描いた図面（DXF・DWG）を 1 枚読ませると、レイヤ（名前・色・線種・線の太さ）・文字のフォントと大きさ・寸法の形をその図面に合わせて書き出します。どのレイヤに出すかは表で直せます。図枠は「縮尺・図枠」で読みます。標準（部品集の書式）にはいつでも戻せます</p></details>
+    </div></div>
+    <div id="sheetmain">
+      <div id="sheetbar"><button id="shprev" title="前の図面（←）">◀</button><button id="shnext" title="次の図面（→）">▶</button><span class="t" id="shtitle">—</span><span id="drawwait" class="legend" hidden></span><select id="fdsel" hidden title="架構詳細図を作る通り"></select><button id="fdbtn" hidden title="選んだ通りの鉄骨架構詳細図を作る">架構詳細図</button>
+        <span class="grp"><button id="edbtn" title="図面の手直し（符号・文字・線を動かす・隠す・書き換える）">編集</button></span><span class="grp"><span class="gl">表示</span><button id="zfit" title="用紙全体（0）">全体</button><button id="zout" title="縮小（−）">−</button><span class="z" id="zval">100%</span><button id="zin" title="拡大（＋）">＋</button><button id="cadbg" hidden title="編集中の背景：黒（画層の色）／白（用紙）">黒／白</button>
+        </span><span class="grp"><span class="gl">書き出し</span><a class="btn" data-ex="dxf">DXF</a><a class="btn" data-ex="dwg">DWG</a><span id="exinfo"></span></span><span class="grp"><span class="gl">印刷</span><select id="pdfrange" title="印刷する図面"><option value="all">全図面</option><option value="cur">この図面</option></select><select id="pdfpaper" title="用紙（A3 は原寸、A4 は縮小）"><option value="A3">A3</option><option value="A4">A4 縮小</option></select><select id="pdfpen" title="ペン設定：線の太さ・色は画層のもの（画層プロパティで変えられる）"><option value="1|1">白黒</option><option value="0|1">カラー</option><option value="1|0.7">白黒・細め</option><option value="1|1.4">白黒・太め</option></select><a class="btn" data-ex="pdf" title="図面を PDF に印刷（縮尺は上の縮尺のまま）">PDF</a></span></div>
+      <div id="sheetview"></div>
+      <div id="cadtip" hidden></div>
+      <div id="cadbar" hidden><div id="cadlog" role="log" aria-label="図面編集の操作履歴"></div><div class="cadline"><span id="cadprompt">コマンド:</span><input id="cadcmd" type="text" autocomplete="off" spellcheck="false"><span id="cadstat"></span></div></div>
+      <div class="legend" id="viewhelp" style="padding:2px 10px;background:#fff;border-top:1px solid var(--line)">ホイール：拡大縮小　ドラッグ：移動　← →：前後の図面　0：全体</div>
+    </div></div>
+    <div id="tfound" class="tab">
+      <div id="gridbar"><button id="foundsave" class="primary" disabled>反映</button><button id="foundundo" disabled>入力を戻す</button>
+        <span class="legend">杭・基礎・配置・べた基礎を表で入力・修正して「反映」。杭伏図・基礎伏図・軸組図・基礎リスト・杭リスト・3D・IFC・数量に出ます。読み込んだ基礎もここで直せます。「元に戻す」で戻せます</span>
+        <span class="xlhelp">表は Excel のように：矢印・Enter・Tab で移動、Shift＋矢印かShift＋クリックで範囲、Ctrl+C／Ctrl+V でコピー・貼り付け（Excel の表からも）、見出しのクリックで並び替え</span></div>
+      <div id="foundbody" data-xlroot><p class="empty">モデルを読み込むと入力できます</p></div>
+    </div>
+    <div id="tgrid" class="tab">
+      <div id="gridbar"><button id="gridsave" class="primary" disabled>反映</button><button id="gridundo" disabled>入力を戻す</button>
+        <span class="legend">階高・スパンを変えると、上の層・後ろの通りも一緒に動きます。部材・床・壁がついて動き（通り芯の近くは寄りを保ち、通りの間は割合で）、3D・図面・数量・IFC に反映します。「元に戻す」で戻せます</span>
+        <span class="xlhelp">表は Excel のように：矢印・Enter・Tab で移動、Shift＋矢印かShift＋クリックで範囲、Ctrl+C／Ctrl+V でコピー・貼り付け（Excel の表からも）</span></div>
+      <div id="gridbody" data-xlroot><p class="empty">モデルを読み込むと層と通り芯が出ます</p></div>
+    </div>
+    <div id="tana" class="tab"><iframe id="anaframe" title="解析" style="border:0;width:100%;height:100%;display:block"></iframe></div>
+    <div id="tfrc" class="tab"><div id="inpwrap" class="frcwrap">
+      <div id="frcside" class="inpside2"><div class="inph">図の種類</div><div class="fseg" id="frckind"><span data-k="grid" class="on">軸組（通り）</span><span data-k="level">伏図（層）</span></div>
+        <div id="frclist"></div>
+        <div class="inph" style="margin-top:12px">荷重ケース</div>
+        <select id="frccase" style="width:100%"><option value="EX">地震 X+（EX）</option><option value="-EX">地震 X−</option><option value="EY">地震 Y+（EY）</option><option value="-EY">地震 Y−</option><option value="G+P">長期（固定＋積載）</option><option value="DL">固定荷重</option><option value="LL">積載荷重</option></select>
+        <div class="inph" style="margin-top:12px">表示</div><div class="fseg" id="frcdia"><span data-d="M" class="on">M</span><span data-d="Q">Q</span><span data-d="N">N</span><span data-d="D">変形</span></div>
+        <label class="chk"><input type="checkbox" id="frcval" checked>端部・中央の値</label>
+        <label class="chk"><input type="checkbox" id="frcreact" checked>反力</label>
+        <label class="chk"><input type="checkbox" id="frcdrift" checked>層間変形角</label>
+        <label class="chk" title="入力条件タブで読み込んだ参照する計算結果の値を TECTRA／参照値で並べる"><input type="checkbox" id="frcss7" checked>参照する計算結果と並べる</label>
+        <label>変形の倍率 <input type="range" id="frcscale" min="20" max="1000" step="10" value="200" style="width:110px"> <span id="frcsv">200</span> 倍</label>
+        <p class="legend">単位 kN・kNm。M は引張側に描く。値は梁が端部・中央、柱が柱頭・柱脚。ブレースは両端ピンの軸力材（N だけ）。解析の条件は解析タブの「解析の条件」（7 章。入力条件タブの結合状態・支点・浮き上がりも同じ値）</p></div>
+      <div id="frcmain"><div class="frcbar"><button id="frcprev">◀ 前の通り</button><b id="frctitle">—</b><button id="frcnext">次の通り ▶</button>
+        <span id="frcinfo" class="legend" style="margin-left:auto"></span><button id="frcprint">印刷・PDF</button><button id="frcsvg">SVG 保存</button></div>
+        <div id="frcsvgbox"><p class="empty">モデルを読み込むと、通りを選んで応力図を出せます</p></div></div></div></div>
+    <div id="tinp" class="tab"><div id="inpwrap">
+      <div id="inpside"><div class="inph">確かめる項目</div><div id="inpcats"></div>
+        <div class="inph" style="margin-top:14px">梁端の結合状態（解析）</div>
+        <select id="inpmode" title="既定の決まり：S の大梁は柱に付く端は剛、付かない端はピン（梁が同じ線で続く端・計算データで固定の端は剛）、RC の梁は剛、小梁は両端ピン。読み込んだ入力どおり：計算データの結合状態（自動計算は剛）。表や 3D で直した端はどちらでも優先"><option value="rule">既定の決まり</option><option value="ss7">読み込んだ入力どおり（照合用）</option><option value="rigid">大梁はすべて剛</option></select>
+        <div class="inph" style="margin-top:10px">支点（解析）</div>
+        <select id="inpsup" title="柱脚の支点の回転。計算データの自動設定は最下層でピン支持（回転自由。計算編 C.3(6)）"><option value="fixed">固定（回転も固定）</option><option value="pin">ピン（回転自由、参照した計算と同じ）</option></select>
+        <label class="chk" title="長期＋地震の鉛直反力が引張になった支点を外して解き直す（計算データの「支点の浮き上がりの考慮」）"><input type="checkbox" id="inpup">支点の浮き上がりを考える</label>
+        <div class="inph" style="margin-top:14px">比べる参照する計算結果</div><div id="inpcsv" class="legend">—</div>
+        <button id="inpload">参照する計算結果を読み込む…</button><input id="inpfile" type="file" accept=".csv" hidden>
+        <p class="legend">計算ソフトの CSV 出力で書き出した結果 CSV（全項目）。無くても TECTRA の梁端の結合状態は直せます</p></div>
+      <div id="inpmain"><p class="empty">モデルを読み込むと入力条件が出ます</p></div></div></div>
+    <div id="tsec" class="tab"><p class="empty">モデルを読み込むと断面の一覧が出ます</p></div>
+    <div id="tqty" class="tab"><p class="empty">モデルを読み込むと数量が出ます</p></div>
+    <div id="treb" class="tab">
+      <div id="rebmode"><button data-rm="3d" class="on" title="鉄筋の 3D・干渉・注意・基礎の調整・継手。左に一覧、右の欄に選んだ所の中身・直し方の候補・状態・配筋図">3D の干渉</button><button data-rm="sec" title="断面ごと・柱梁接合部ごとの納まり（かぶり・あき・定着など）の判定と断面図">断面の納まり</button></div>
+      <div id="reb3dhost"></div>
+      <div id="rebsec" hidden>
+      <div id="rebbar">
+        <b id="rebcount">—</b>
+        <label>環境 <select id="rebenv"><option>屋内</option><option>屋外</option></select></label>
+        <label>粗骨材 <select id="rebag"><option value="20">20</option><option value="25">25</option></select> mm</label>
+        <label class="chk"><input type="checkbox" id="rebinfo"> 確認も表示</label>
+        <span id="rebsrc" class="empty"></span><span id="rebdiff" aria-live="polite"></span>
+      </div>
+      <div id="rebbody"><div id="reblist"></div><div id="rebfig"><p class="empty">指摘を選ぶと断面図や接合部の平面図が出ます</p></div></div>
+      </div>
+    </div>
+  </section>
+  <aside id="right">
+    <div id="bimdiff" hidden><button id="bdBtn" title="読み込んだデータ（計算ソフトなど）から変わった部材の一覧。元の解析データへ反映するかは設計者が決めます"></button><div id="bdList" hidden></div></div>
+    <h2>選択した部材</h2><div id="props" class="empty">図か 3D で部材をクリックしてください</div>
+    <p class="legend" style="margin-top:16px">保存・書き出しは「ファイル」タブ</p>
+  </aside>
+</main>
+<div id="toast"></div><div id="busy" role="status" aria-live="polite"><span class="bl">処理中…</span><span class="bt"></span></div><div id="bgwork" role="status" aria-live="polite"></div>
+<script src="three.min.js"></script>
+<script src="js/01_common.js"></script>
+<script src="js/02_icons_3d.js"></script>
+<script src="js/03_bim.js"></script>
+<script src="js/04_rebar3d.js"></script>
+<script src="js/05_edit.js"></script>
+<script src="js/06_sections.js"></script>
+<script src="js/07_drawing.js"></script>
+<script src="js/08_cad.js"></script>
+<script src="js/09_update.js"></script>
+<script src="js/10_cad_layers.js"></script>
+<script src="js/11_grid_found.js"></script>
+<script src="js/12_inputs.js"></script>
+<script src="js/13_nav.js"></script>
+<script src="js/14_forces.js"></script>
+<script src="js/15_rebar.js"></script>
+<script src="js/16_file_overlay.js"></script>
+<script src="js/17_command.js"></script>
+<script src="js/18_mobile.js"></script>
+<!-- 要望を送る：画面に赤ペン・番号付きのコメントを書いて、写しといっしょに AI へ送る（server.py /api/feedback、kozobim/feedback.py） -->
+<link rel="stylesheet" href="css/feedback.css">
+<div id="fbov"><canvas></canvas><div class="frame"></div><div class="pins"></div>
+  <div id="fbpanel" role="dialog" aria-label="要望を送る">
+    <h3 title="つかんで動かせます">要望を送る<small>ここをつかんで動かせます</small></h3>
+    <p class="hint">画面に赤ペンで書き込み、気になる所にコメントを置いて「送信」。画面の写しといっしょに AI に届き、直したらこの欄の状態が「直した」になります。</p>
+    <div class="tools"><button id="fbpen" class="on" title="画面に赤い線を書く">赤ペン</button><button id="fbpinb" title="押した所に番号付きのコメントを置く">コメント</button><button id="fbundo" title="最後に書いた線・コメントを消す">元に戻す</button><button id="fbclear" title="書いたものを全部消す">全部消す</button></div>
+    <textarea id="fbtext" placeholder="困っていること・こうしてほしいこと（例：符号が梁に重なって読めない）"></textarea>
+    <div class="act"><button id="fbcancel">やめる</button><button id="fbsend">送信</button></div>
+    <details id="fbhist"><summary>送った要望</summary><ul id="fblist"></ul></details>
+  </div>
+</div>
+<script src="js/19_feedback.js"></script>
+<script src="js/20_cad_measure.js"></script>
+<script src="js/21_cad_plot.js"></script>
+<script src="js/22_cad_sheets.js"></script>
+</body>
+</html>

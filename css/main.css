@@ -1,0 +1,712 @@
+/* TECTRA の画面（index.html から分けた。中身は前と同じ） */
+:root{--bg:#f4f4f1;--panel:#fff;--ink:#23262a;--sub:#6a6f76;--line:#d9d9d3;--accent:#1f5f8b;--warn:#a8590a;--sel:#e8f0f6}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:13px/1.5 "Yu Gothic UI","Meiryo",sans-serif;display:grid;grid-template-rows:auto auto 1fr;height:100vh;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:15px;margin:0;font-weight:700;white-space:nowrap}
+#project{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+/* 保存の状態（下書き・未保存・保存済み）。色だけに頼らず文字で言う */
+.docstate{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--sub);font-size:12px;white-space:nowrap;cursor:pointer}
+.docstate::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.docstate.draft,.docstate.unsaved{color:var(--warn);border-color:#e6c9a6;background:#fdf6ee}
+.docstate.saved{color:#2f6b3a}
+button.loc{margin-left:6px;padding:1px 8px;font-size:11.5px;vertical-align:baseline}
+.btn.pulse{box-shadow:0 0 0 3px #f1c48f;transition:box-shadow .2s}
+nav button.draft::after{content:"";display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:var(--warn);vertical-align:middle}
+button,.btn{font:inherit;padding:4px 10px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;color:var(--ink);white-space:nowrap;text-decoration:none;display:inline-block}
+button,.btn{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media (hover:hover) and (pointer:fine){button:hover,.btn:hover{border-color:var(--accent);color:var(--accent)}}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (hover:hover) and (pointer:fine){button.primary:hover{color:#fff;opacity:.9}}
+button:disabled{opacity:.5;cursor:default}
+main{display:grid;grid-template-columns:230px 1fr 280px;min-height:0}
+main.wide{grid-template-columns:1fr}main.wide #left,main.wide #right{display:none}
+#tfile{overflow:auto;background:#fff}#tfile.on{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:32px;padding:16px 20px;align-content:start}
+#tfile h3{font-size:13px;margin:16px 0 6px;color:var(--ink)}#tfile h3:first-child{margin-top:0}
+#tfile .frow{display:flex;gap:12px;align-items:center}#tfile .frow .btn,#tfile .frow button{flex:none}
+#tfile .extable td{border:none;padding:3px 10px 3px 0;white-space:normal}#tfile .extable .btn{width:150px;text-align:center}
+.brand{display:flex;align-items:baseline;gap:8px}.brand .logo{font-size:17px;letter-spacing:.18em;font-weight:800;color:var(--accent)}.brand .sub{font-size:12px;color:var(--sub);font-weight:400}
+#tgrid{overflow:auto;background:#fff}#tgrid.on{display:flex;flex-direction:column}
+#tfound{overflow:auto;background:#fff}#tfound.on{display:flex;flex-direction:column}
+#foundbody{padding:12px;display:flex;flex-direction:column;gap:18px}#foundbody h3{font-size:12px;margin:0 0 4px;color:var(--sub)}
+#foundbody table{width:auto}#foundbody td,#foundbody th{padding:2px 4px}#foundbody input,#foundbody select{font:inherit;font-size:12px;padding:2px 4px;border:1px solid var(--line);border-radius:3px}
+#foundbody input.n{width:70px;text-align:right}#foundbody input.t{width:84px}#foundbody input.s{width:56px}
+#foundbody .del{border:none;background:none;color:var(--sub);cursor:pointer;padding:0 4px}#foundbody .del:hover{color:#c5221f}
+#foundbody .add{margin-top:4px}
+.reflog{font-size:12px;color:var(--sub);position:relative}.reflog>.rl{position:absolute;left:0;top:100%;z-index:5;background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:18em;box-shadow:0 2px 8px rgba(0,0,0,.12)}.reflog summary{cursor:pointer;color:#2f6b3a}.reflog ul{margin:4px 0 0;padding-left:18px;max-height:9em;overflow:auto}.reflog p{margin:4px 0 0}
+#gridbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1;flex-wrap:wrap}
+#gridbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;padding:12px}
+#gridbody h3{font-size:12px;margin:0 0 4px;color:var(--sub)}
+#gridbody table{width:auto}#gridbody td{padding:2px 6px}#gridbody input{font:inherit;width:88px;padding:2px 4px;border:1px solid var(--line);border-radius:3px;text-align:right}
+/* 表計算のような表（層・通り芯、基礎・杭）：罫線のマス、選んだマスは青枠、範囲は薄い青 */
+table.xl{border-collapse:collapse;width:auto;background:#fff}
+#inpwrap{display:flex;height:100%;min-height:0}
+#subtabs{display:flex;gap:4px;padding:6px 10px 0;flex:none;flex-wrap:wrap}#subtabs[hidden]{display:none}
+#subtabs button{border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:transparent;padding:5px 12px;font-weight:600;color:var(--sub)}
+#subtabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+nav button.subnav{display:none!important}
+.inpside2{width:240px;flex:none;border-right:1px solid var(--line);padding:10px 12px;overflow:auto;background:var(--panel)}.inpside2 .inph{color:var(--sub);font-size:11px;margin:6px 0 4px}
+.fseg{display:inline-flex;border:1px solid #c9ced4;border-radius:6px;overflow:hidden}.fseg span{padding:3px 10px;border-right:1px solid #c9ced4;cursor:pointer}.fseg span:last-child{border-right:0}.fseg span.on{background:var(--accent);color:#fff}
+.fgrids{display:flex;flex-wrap:wrap;gap:4px}.fgrids span{border:1px solid #c9ced4;border-radius:5px;padding:1px 7px;font-size:12px;cursor:pointer}.fgrids span.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#frcmain{flex:1;display:flex;flex-direction:column;min-width:0}.frcbar{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+#frcsvgbox{flex:1;overflow:auto;background:#fff}#frcsvgbox svg{display:block;width:100%;height:100%}#inpside{width:230px;flex:none;border-right:1px solid var(--line);padding:10px 12px;overflow:auto;background:var(--panel)}
+@media (max-width:700px){#inpwrap{flex-direction:column}#inpside{width:auto!important;max-height:38vh;border-right:0!important;border-bottom:1px solid var(--line)}}#inpside .inph{color:var(--sub);font-size:11px;margin-bottom:4px}#inpside button{width:100%;margin-top:4px}#inpside select{width:100%}
+#inpcats div{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;cursor:pointer;border-radius:3px}
+#inpcats div.on{background:var(--sel)}#inpcats .cnt{background:var(--warn);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}#inpcats .ok{color:#3a7d44}
+#inpmain{flex:1;overflow:auto;padding:10px 16px}#inpmain h3{margin:4px 0 8px}#inpmain .bar{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+#inpmain tr.ng td{background:#fdf6ec}#inpmain td.ngv{color:var(--warn)}#inpmain .bang{color:var(--warn);font-weight:700}
+table.xl th{border:1px solid #cfd3d8;background:#f1f3f5;color:var(--ink);font-weight:600;padding:2px 6px;user-select:none}
+table.xl th.sortable{cursor:pointer}table.xl th.sortable:hover{background:#e3e8ee}table.xl th[data-mark]::after{content:attr(data-mark);color:var(--accent)}
+table.xl td{border:1px solid #dcdfe3;padding:2px 6px;height:25px}
+table.xl td:has(>input,>select){padding:0}
+table.xl td>input,table.xl td>select{border:0!important;border-radius:0!important;background-color:transparent;height:24px;padding:2px 6px!important;outline:none;margin:0}
+table.xl td>select{cursor:pointer}
+table.xl td:first-child:not(:has(input,select)){background:#f7f8f9;color:var(--sub)}
+table.xl td:focus-within{outline:2px solid var(--accent);outline-offset:-2px;background:#fff}
+table.xl td.xlsel{background:#d6e6f5}table.xl td.xlsel>input,table.xl td.xlsel>select{background-color:transparent}
+table.xl td>input:disabled{color:var(--sub);background:#f7f8f9}
+table.xl td .del{width:100%}
+/* 表の行の選択（共通スキル table-row-select）：選んだ行は薄い青と左の青い帯、反映前に変えた行は左端の橙の点 */
+th.rs-pick,td.rs-pick{width:26px;text-align:center;padding:0 4px!important;cursor:pointer}
+.rs-pick input{width:15px;height:15px;margin:0;vertical-align:middle;accent-color:var(--accent);cursor:pointer}
+tr.rs-row>td{transition:background-color .08s}
+tr.rs-row.is-on>td,table.xl tr.rs-row.is-on>td{background-color:var(--sel)}
+tr.rs-row.is-on>td.rs-pick{box-shadow:inset 3px 0 0 var(--accent)}
+tr.rs-row.is-chg>td.rs-pick::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-left:3px;vertical-align:middle}
+.rs-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 6px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fafaf8;font-size:12px}
+.rs-bulk.is-off{color:var(--sub)}.rs-bulk .rs-n{font-weight:600;min-width:6.5em}.rs-bulk.is-on{border-color:var(--accent);background:var(--sel)}
+.rs-bulk select,.rs-bulk input{font:inherit;font-size:12px;padding:2px 4px;border:1px solid var(--line);border-radius:3px}.rs-bulk input{width:8em}
+.rs-bulk .rs-names{flex-basis:100%;font-size:11px;color:var(--sub);overflow-wrap:anywhere}.rs-bulk .rs-names:empty{display:none}
+#bxtable .rs-bulk{position:sticky;top:0;left:0;z-index:2}#foundbody .rs-bulk{position:sticky;top:var(--gbh,64px);z-index:4}#slabtable{overflow-x:auto}
+#gridbody .rs-pick input{width:15px}
+@media(max-width:640px){
+  #gridbody{grid-template-columns:minmax(0,1fr)}
+  #gridbody section,#foundbody section:has(table.rs-compact){min-width:0}
+  table.rs-compact,table.rs-compact thead,table.rs-compact tbody{display:block;width:100%!important}
+  table.rs-compact tr{display:grid;grid-template-columns:28px minmax(0,1fr)}
+  table.rs-compact thead th:not(.rs-pick){display:none}
+  table.rs-compact tbody td.rs-pick{grid-row:1 / span var(--rs-fields);align-content:start;padding-top:4px!important}
+  table.rs-compact td:not(.rs-pick){grid-column:2;display:grid;grid-template-columns:minmax(7em,1fr) minmax(0,1fr);align-items:center;min-width:0}
+  table.rs-compact td:not(.rs-pick)::before{content:attr(data-label);color:var(--sub);text-align:left}
+  #gridbody table.rs-compact td>input:not([type=checkbox]),#foundbody table.rs-compact td>input:not([type=checkbox]),#foundbody table.rs-compact td>select{width:100%;min-width:0}
+}
+.rs-bulk .rs-hint kbd{font-family:inherit;font-size:10px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
+#gridbody table.xl td:has(>input),#foundbody table.xl td:has(>input,>select){padding:0}#gridbody table.xl td,#foundbody table.xl td,#foundbody table.xl th{padding-left:6px;padding-right:6px}
+.xlhelp{font-size:11px;color:var(--sub);width:100%}
+body.not3d .mobonly{display:none!important}
+nav .wcnt{margin-left:5px;font-size:10px;font-weight:700;color:#fff;background:var(--warn);border-radius:8px;padding:0 6px;vertical-align:1px}
+/* 断面タブのリスト図（図面の断面リストのように、符号ごとの枠に断面図と寸法・配筋） */
+#tsec.tab{padding:0}
+#secbar{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2;flex-wrap:wrap}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#tsec>table{margin:8px 12px;width:calc(100% - 24px)}
+#seclist{padding:4px 12px 20px}#seclist h3{font-size:13px;margin:14px 0 6px;border-bottom:2px solid var(--ink);padding-bottom:2px}
+#seclist .cards{display:flex;flex-wrap:wrap;gap:0;border-left:1px solid #555;border-top:1px solid #555}
+#seclist .card{border-right:1px solid #555;border-bottom:1px solid #555;display:flex;flex-direction:column;min-width:170px;background:#fff}
+#seclist .card.assumed{background:#fff8ec}
+#seclist .card .hd{display:flex;align-items:baseline;gap:6px;padding:3px 8px;border-bottom:1px solid #999;background:#f6f6f3}
+#seclist .card .hd b{font-size:14px}#seclist .card .lv{color:var(--sub);font-size:11px}#seclist .card .n{margin-left:auto;color:var(--sub);font-size:11px}
+#seclist .figs{display:flex;flex:1}#seclist .fig{flex:1;min-width:150px;border-right:1px dashed #bbb;display:flex;flex-direction:column}#seclist .fig:last-child{border-right:none}
+#seclist .pos{text-align:center;font-size:11px;color:var(--sub);border-bottom:1px dashed #ddd}
+#seclist .pic{height:150px;display:flex;align-items:center;justify-content:center;padding:4px}#seclist .pic svg{max-width:100%;max-height:100%;width:150px;height:142px}
+#seclist .spec{width:100%;border-top:1px solid #ddd}#seclist .spec th,#seclist .spec td{position:static;border:none;padding:0 8px;font-size:12px;font-weight:400}#seclist .spec th{color:var(--sub);width:1%}
+#seclist .ed{display:flex;gap:6px;align-items:center;padding:4px 6px;border-top:1px solid #ddd}#seclist .ed input{width:auto;flex:1;min-width:0;font-size:12px;padding:2px 5px}
+#seclist .ed .legend{white-space:nowrap}#seclist .warn{color:var(--warn);font-size:11px;padding:0 8px 4px}
+#gridbody input.chg{background:#fff4d6;border-color:#d9a400}#gridbody .ro{color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
+aside{background:var(--panel);overflow:auto;padding:12px;min-height:0}
+#left{border-right:1px solid var(--line)}
+#ovbox{padding:0 10px 8px;font-size:12px}#ovbox .legend{color:var(--sub);font-size:11px;margin:4px 0}#ovbox .ovopt label{display:block;margin:2px 0}
+.ov{border:1px solid var(--line);border-radius:4px;padding:6px;margin:6px 0;background:#fff}.ov .hd{display:flex;gap:4px;align-items:center;font-weight:600;word-break:break-all}
+.ov .grid{display:grid;grid-template-columns:auto 1fr;gap:2px 4px;align-items:center;margin:4px 0}.ov input[type=number]{width:100%;box-sizing:border-box;font-size:11px}
+.ov details{margin-top:4px}.ov .lay{max-height:160px;overflow:auto}.ov .lay label{display:block;white-space:nowrap;font-size:11px}.ov .sw{display:inline-block;width:9px;height:9px;margin-right:3px;border:1px solid #888}
+.ov .warn{color:var(--warn);font-size:11px;margin:2px 0}
+#right{border-left:1px solid var(--line)}
+h2{font-size:12px;margin:14px 0 6px;color:var(--sub);font-weight:700}
+h2:first-child{margin-top:0}
+label.chk{display:flex;align-items:center;gap:6px;padding:1px 0;cursor:pointer}
+label.chk .n{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums}
+.swatch{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+#center{display:flex;flex-direction:column;min-width:0;min-height:0}
+nav{display:flex;gap:2px;padding:6px 8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+nav button{border-radius:4px 4px 0 0;border-bottom:none;background:transparent;border-color:transparent}
+/* いまの操作がどこに効くか（モデル全体か、図面だけか）。押した瞬間の反応はマウスでも出す */
+#modebadge{margin-left:auto;align-self:center;margin-bottom:4px;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+#modebadge.m-model{color:var(--accent);background:var(--sel);border-color:#c9dbe8}
+#modebadge.m-draw{color:#6a3d8f;background:#f3eef8;border-color:#dccfe9}
+@media (pointer:fine){button:active:not(:disabled),.btn:active{filter:brightness(.9)}}
+nav button.on{background:#fff;border-color:var(--line);color:var(--accent);font-weight:700;margin-bottom:-1px}
+.tab{flex:1;min-height:0;display:none;position:relative}
+.tab.on{display:block}
+#t3d canvas{display:block;width:100%;height:100%}
+#t3d.on{display:flex;flex-direction:column}
+#bimbar{display:flex;align-items:center;gap:0;padding:3px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:none}#bimbar[hidden]{display:none}
+#bimbar .sp{flex:1}.ic{flex:none;display:block}
+.tg{display:flex;gap:1px;padding:0 6px;border-right:1px solid var(--line)}.tg:first-child{padding-left:0}
+.ib{display:flex;align-items:center;justify-content:center;width:32px;height:30px;padding:0;border-color:transparent;background:none;border-radius:6px}
+@media (hover:hover) and (pointer:fine){.ib:hover:not(:disabled){background:var(--sel);border-color:var(--line)}}.ib:disabled{opacity:.32}
+.bseg{display:flex;flex:none;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-left:8px}
+.bseg button{display:flex;align-items:center;gap:5px;border:0;border-radius:0;background:var(--panel);padding:5px 10px;font-size:12px;color:var(--sub)}
+.bseg button+button{border-left:1px solid var(--line)}.bseg button.on{background:var(--accent);color:#fff;font-weight:700}
+#bimbody{flex:1;min-height:0;display:flex;position:relative}
+#bimplan{flex:1.25;min-width:0;position:relative;background:#fff;border-right:2px solid var(--line);overflow:hidden}
+#bim3d{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}
+#t3d.lp #bim3d,#t3d.l3 #bimplan,#bimplan[hidden]{display:none}
+.vt{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;pointer-events:none}
+.vb{position:absolute;right:8px;top:8px;width:28px;height:26px;padding:0;display:flex;align-items:center;justify-content:center}
+#bimdwgb{position:absolute;right:42px;top:8px;height:26px;padding:0 8px;font-size:12px;z-index:2}#bimdwgb.on{background:#e3edf8;color:var(--accent);border-color:var(--accent)}
+#bimsvg{display:block;width:100%;height:100%;touch-action:none;user-select:none;cursor:default}
+#bimsvg *{vector-effect:non-scaling-stroke}
+#bimsvg text{font-size:calc(var(--u,30)*11px);fill:var(--sub);pointer-events:none;stroke:none}
+#bimsvg .dwg{pointer-events:none}#bimsvg.dwglook .bm .o,#bimsvg.dwglook .bm .w,#bimsvg.dwglook .bm .i,#bimsvg.dwglook .bm .j,#bimsvg.dwglook .bm text,#bimsvg.dwglook .bs polygon,#bimsvg.dwglook .bs text,#bimsvg.dwglook .gl,#bimsvg.dwglook .lv{opacity:0}
+#bimsvg.dwglook .gb circle{fill:transparent;stroke:transparent}#bimsvg.dwglook .gb text{fill:transparent}
+#bimsvg.dwglook .bm.sel .o{opacity:.55}#bimsvg.dwglook .bs.sel polygon{opacity:1}
+@media (hover:hover) and (pointer:fine){#bimsvg.dwglook .bm:hover .o{opacity:.35}}
+#bimsvg .gl{stroke:#b9bdc4;stroke-width:1;stroke-dasharray:14 4 2 4;fill:none}
+#bimsvg .gb circle{r:calc(var(--u,30)*11px);fill:#fff;stroke:#b9bdc4;stroke-width:1}#bimsvg .gb text{text-anchor:middle;dominant-baseline:central;font-size:calc(var(--u,30)*10px)}
+#bimsvg .lv{stroke:#b9bdc4;stroke-width:1;stroke-dasharray:6 4;fill:none}
+#bimsvg .h{fill:transparent;stroke:transparent;stroke-width:8px;pointer-events:all}
+#bimsvg .o{fill:#fff;stroke:var(--ink);stroke-width:1.2;pointer-events:none}#bimsvg .rc .o{fill:#e6e8ea}
+#bimsvg .w{fill:none;stroke:#8a9099;stroke-width:.8;pointer-events:none}#bimsvg .i{fill:#fff;stroke:none;pointer-events:none}
+#bimsvg .j{fill:#fff;stroke:var(--warn);stroke-width:1.2;pointer-events:none}
+#bimsvg .o.f{stroke:none!important}
+#bimsvg .o.e{fill:none!important}
+#bimsvg .xsl polygon{fill:#e6e8ea;stroke:var(--ink);stroke-width:.8}
+#bimsvg .ln .o{fill:none;stroke-dasharray:8 4}#bimsvg .ln .h{fill:none}
+#bimsvg .col .o{fill:var(--ink)}#bimsvg .col.rc .o{fill:#cfd3d8}
+@media (hover:hover) and (pointer:fine){#bimsvg .bm:hover .o{stroke:var(--accent);stroke-width:2.2}}
+#bimsvg .bm.sel .o{stroke:var(--accent);stroke-width:2.6;fill:var(--sel)}#bimsvg .col.sel .o{fill:var(--accent)}#bimsvg .ln.sel .o{fill:none}#bimsvg .bm.sel text{fill:var(--accent);font-weight:700}
+#bimsvg .bs polygon{fill:rgba(35,38,42,.03);stroke:none}@media (hover:hover) and (pointer:fine){#bimsvg .bs:hover polygon{fill:rgba(31,95,139,.08)}}#bimsvg .bs.sel polygon{fill:rgba(31,95,139,.18)}
+#bimsvg.far text.ml{display:none}
+#bimsvg .win{fill:rgba(31,95,139,.08);stroke:var(--accent);stroke-width:1}#bimsvg .win.x{fill:rgba(46,139,87,.10);stroke:#2e8b57;stroke-dasharray:5 3}
+#hint,#tbUndo,#tbRedo{display:none!important}
+.ib.on{background:var(--sel);border-color:var(--accent);color:var(--accent)}
+#bimopt{display:flex;align-items:center;gap:6px;padding:3px 10px;background:var(--sel);border-bottom:1px solid var(--accent);font-size:12px;flex:none}#bimopt[hidden]{display:none}#bimopt select{max-width:360px;font:inherit}
+#bimsvg.tool{cursor:crosshair}#boAdd,#boGrid{display:flex;align-items:center;gap:6px}#boAdd[hidden],#boGrid[hidden]{display:none}
+#bimsvg .gb circle{pointer-events:all;cursor:pointer}@media (hover:hover) and (pointer:fine){#bimsvg .gb:hover circle{stroke:var(--accent);stroke-width:2}}#bimsvg text.lt{pointer-events:all;cursor:pointer}@media (hover:hover) and (pointer:fine){#bimsvg text.lt:hover{fill:var(--accent)}}#bimsvg.tool:not(.gt) .gb circle,#bimsvg.tool:not(.gt) text.lt{pointer-events:none}
+#bimsvg .gp{width:calc(var(--u,30)*9px);height:calc(var(--u,30)*9px);transform:translate(calc(var(--u,30)*-4.5px),calc(var(--u,30)*-4.5px));fill:var(--accent);stroke:#fff;stroke-width:1.2;pointer-events:all;cursor:pointer}
+@media (hover:hover) and (pointer:fine){#bimsvg .gp:hover{fill:var(--warn)}}#bimsvg.tool .gp{pointer-events:none}
+#bimsvg .rb{fill:none;stroke:var(--warn);stroke-width:1.5;stroke-dasharray:6 4;pointer-events:none}
+#bimsvg .rf{fill:none;stroke:var(--warn);stroke-width:2.5;pointer-events:none}
+#bimsvg .sm{r:calc(var(--u,30)*5px);fill:none;stroke:var(--warn);stroke-width:2;pointer-events:none}
+#bimsvg text.st{fill:var(--warn);font-weight:700;font-size:calc(var(--u,30)*13px);stroke:#fff;stroke-width:3px;paint-order:stroke}
+#bbShow{position:relative}#bbShow[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;right:-3px;top:-3px;min-width:14px;padding:0 3px;border-radius:7px;background:var(--warn);color:#fff;font-size:9px;line-height:14px;font-weight:700}
+#bimpick{position:absolute;left:8px;bottom:42px;display:flex;gap:1px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;padding:2px}
+#bimpick .ib{width:26px;height:24px;color:var(--sub);opacity:.45}#bimpick .ib.on{opacity:1;color:var(--accent);background:none;border-color:transparent}
+#bimsvg[data-np~="column"] g[data-g="column"] .h,#bimsvg[data-np~="girder"] g[data-g="girder"] .h,#bimsvg[data-np~="beam"] g[data-g="beam"] .h,#bimsvg[data-np~="brace"] g[data-g="brace"] .h,#bimsvg[data-np~="slab"] g[data-g="slab"]{pointer-events:none}
+#pmulti{display:flex;flex-direction:column;gap:2px;margin:4px 0}#pmulti button,#bdList button{display:flex;align-items:baseline;gap:6px;text-align:left;padding:2px 8px;border-color:transparent;background:none;white-space:normal}
+#pbulkvalue{flex:1 1 10em;min-width:0}#pbulkvalue input,#pbulkvalue select{width:100%}
+@media (hover:hover) and (pointer:fine){#pmulti button:hover,#bdList button:hover{background:var(--sel);border-color:var(--line)}}#pmulti b{margin-left:auto;font-variant-numeric:tabular-nums}
+#psame{display:flex;align-items:center;gap:5px}
+#bimdiff{margin-bottom:10px}#bimdiff[hidden]+h2{margin-top:0}#bdBtn{display:flex;align-items:center;gap:6px;width:100%;border-color:var(--warn);color:var(--warn)}#bdBtn b{margin-left:auto}
+#bdList{display:flex;flex-direction:column;max-height:38vh;overflow:auto;margin-top:4px;border:1px solid var(--line);border-radius:4px;background:#fff}#bdList[hidden]{display:none}
+#bdList i{font-style:normal;color:var(--warn);font-weight:700;flex:none}#bdList span{flex:none}#bdList em{font-style:normal;color:var(--sub);font-size:11px}#bdList .gone span{text-decoration:line-through}
+#cmdgo{display:none}
+@media (pointer:coarse){button,.btn{transition:transform .12s ease-out}button:active:not(:disabled),.btn:active{transform:scale(.96)}.ib:active:not(:disabled),#bimtree .c:active,#bimctx button:active{background:var(--sel)}}
+#selchip{position:absolute;left:10px;bottom:44px;z-index:4;background:var(--panel);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(0,0,0,.12)}#selchip button{margin-left:8px;border:0;background:none;color:var(--sub);font-size:12px;cursor:pointer;padding:0}
+#bimhud{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:rgba(35,38,42,.92);color:#fff;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#bimhud[hidden],#bimctx[hidden]{display:none}
+#bimlp{position:fixed;left:-99px;top:-99px;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--accent);pointer-events:none;z-index:30;opacity:0;transform:scale(.35);transition:transform .12s ease-out,opacity .12s ease-out}
+#bimlp.go{opacity:.9;transform:scale(1);transition:transform .45s linear,opacity .1s linear}#bimlp.done{background:rgba(31,95,139,.18)}
+#bimctx{position:absolute;display:flex;gap:2px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);z-index:4;opacity:0;transform:scale(.9);transition:transform .14s ease-out,opacity .14s ease-out}
+#bimctx.in{opacity:1;transform:none}
+#bimctx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:46px;height:52px;padding:0 3px;border-color:transparent;background:none;font-size:10.5px;border-radius:8px}#bimctx button[data-a="del"]{color:var(--warn)}
+#bimsvg .xh.on{stroke-dasharray:none;stroke-width:1.5;opacity:1}
+#bimsvg .xh{fill:none;stroke:var(--warn);stroke-width:1;stroke-dasharray:3 3;opacity:.75;pointer-events:none}
+.grab{display:none}
+#bimtree{padding:0 0 4px}#bimtree .h{display:flex;align-items:center;gap:6px;font-weight:600;margin:6px 0 2px}
+#bimtree .l{padding-left:21px}#bimtree .l.two{display:grid;grid-template-columns:1fr 1fr 1fr}
+#bimtree .sub{font-weight:400;color:var(--sub);margin:8px 0 2px 21px}
+#bimtree .xg{display:grid;grid-template-columns:1fr;column-gap:8px}
+#optcross{display:flex;flex-wrap:wrap;gap:0 12px}
+#bimtree .c{padding:1px 6px;border-radius:4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (hover:hover) and (pointer:fine){#bimtree .c:hover{background:var(--bg)}}#bimtree .c.on{background:var(--sel);color:var(--accent);font-weight:700}
+@media (max-width:900px){
+  #bimbody{flex-direction:column}#bimplan{flex:1.15;min-height:0;border-right:0;border-bottom:2px solid var(--line)}
+  #bimbar{padding:3px 6px;gap:0}#bimbar .sp{display:none}
+  #bimlay{order:-1;margin:0 6px 0 0;background:var(--panel);position:sticky;left:0;z-index:2;box-shadow:4px 0 6px -2px rgba(0,0,0,.18)}#bimlay button{padding:10px 11px}
+  .ib{width:40px;height:38px}.tg{padding:0 4px}.bseg{margin-left:6px}.bseg button{padding:8px 12px}
+  #bimpick{bottom:6px;left:6px}#bimpick .ib{width:38px;height:36px}
+  #bimbody{padding-bottom:46px}#tools{bottom:6px!important}
+  #bimbar .tg:has(#bbUndo){order:-1;border-right:1px solid var(--line);padding-right:4px}
+  #bimtree .c{padding:8px 6px}#bimtree .h{margin:10px 0 4px}#bimtree .l.two{gap:2px}
+  #bimsvg .h{stroke-width:22px}
+  #bimsvg .gp{width:calc(var(--u,30)*22px);height:calc(var(--u,30)*22px);transform:translate(calc(var(--u,30)*-11px),calc(var(--u,30)*-11px))}
+  #pmulti button,#bdList button{padding:8px}
+  #bimopt{padding:6px 10px}#bimopt select{min-height:40px;font-size:16px}#bimopt label.chk{padding:6px 0;font-size:13px}
+  #bimopt input[type=checkbox],#right input[type=checkbox],#left input[type=checkbox]{width:22px;height:22px;flex:none}
+  #right input:not([type=checkbox]),#right select{min-height:40px;font-size:16px}#right button{min-height:40px;font-size:14px}#left select,#left input[type=text],#left input[type=number]{font-size:16px}#left label.chk{padding:5px 0}
+  .vb{width:40px;height:38px}#cmdbar input{min-height:34px;min-width:0;flex:1}#cmdbar{padding:4px 8px;flex-wrap:wrap;row-gap:2px}#bimbody{padding-bottom:74px}
+  #cmdbar #cmdprompt{flex:1 0 100%;white-space:normal;line-height:1.3}#cmdgo{display:block;flex:none;min-height:34px;padding:4px 14px;background:var(--accent);border-color:var(--accent);color:#fff}
+  #bimsvg .gp{stroke:transparent;stroke-width:22px;paint-order:stroke}#bimsvg text.lt{stroke:transparent;stroke-width:16px}#bimsvg .gb circle{r:calc(var(--u,30)*14px)}
+  #bimsvg text.lt{font-size:calc(var(--u,30)*13px)}#bimsvg text.lt,#bimsvg .gb text{font-weight:600}
+  #bimopt{flex-wrap:wrap}#bimopt select{max-width:60vw}
+  .vt{font-size:11px;padding:1px 6px}
+}
+@media (max-width:900px) and (orientation:landscape){#bimbody{flex-direction:row}#bimplan{border-bottom:0;border-right:2px solid var(--line)}}
+@media (pointer:coarse){
+  #bimsvg .h{stroke-width:22px}
+  #bimsvg .gp{width:calc(var(--u,30)*22px);height:calc(var(--u,30)*22px);transform:translate(calc(var(--u,30)*-11px),calc(var(--u,30)*-11px))}
+  #bimsvg .gb circle{r:calc(var(--u,30)*14px)}#bimsvg .gb text{font-size:calc(var(--u,30)*11px)}
+}
+#views{position:absolute;top:8px;left:8px;display:flex;gap:4px}
+#slicebar{position:absolute;bottom:48px;left:10px;right:10px;display:flex;gap:6px;align-items:center;background:#fff;border-radius:10px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3}
+#slicebar[hidden]{display:none}#slicebar .fgrids{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}#slicebar .fgrids span{flex:none}#slicebar button{border:0;background:transparent;font-size:14px;padding:2px 6px;cursor:pointer}
+#views button.on{background:#e3edf8;color:var(--accent)}
+#hint{position:absolute;bottom:40px;left:8px;color:var(--sub);font-size:11px;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:3px}
+#drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;background:var(--bg);padding:20px}
+#drop.over{background:var(--sel)}
+#drop .big{font-size:18px;font-weight:700}
+#drop code{background:#fff;border:1px solid var(--line);padding:0 5px;border-radius:3px}
+#pathrow{display:flex;gap:6px;width:min(620px,90%)}
+#pathrow input{flex:1;min-width:0}
+#newbox{width:min(900px,95%);max-height:55vh;overflow:auto;text-align:left;border:1px solid var(--line,#ccc);border-radius:6px;padding:8px}
+#newbox table.xl input{width:6.5em}
+input[type=text]{font:inherit;padding:4px 7px;border:1px solid var(--line);border-radius:4px;width:100%}
+#tdraw,#tsec,#tqty{overflow:auto;padding:12px;background:#fff}
+#tdraw.on{display:grid;grid-template-columns:260px 1fr;gap:0;padding:0;overflow:hidden}
+#sheetside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+#scalebox{padding:8px;border-bottom:1px solid var(--line)}.framerow{margin-top:6px;font-size:12px}#notesedit{padding:8px;border-top:1px solid var(--line)}#notesedit h3{margin:0 0 4px;font-size:12px}#notesedit textarea{width:100%;box-sizing:border-box;font-size:11px;font-family:inherit}#notesedit .small{font-size:11px;padding:2px 8px}.framerow .small{font-size:11px;padding:2px 6px;cursor:pointer}#scalebox label{display:inline-block;margin:0 8px 4px 0;font-size:12px}#scalebox .legend{margin:2px 0 0;font-size:11px;color:var(--sub)}
+#sheetlist{overflow:auto;padding:6px 8px;flex:1;min-height:120px}
+#sheetlist .grp{font-size:11px;color:var(--sub);font-weight:700;margin:8px 4px 2px}#sheetlist .grp:first-child{margin-top:0}
+#sheetlist .sc{color:var(--sub);font-size:11px;margin-left:4px}
+#drawwarn{margin:6px 4px;font-size:11px;color:var(--warn)}#rebdiff{font-size:12px;color:#2f6b3a}.rebok{color:#2f6b3a;margin:0}
+#drawwarn summary{cursor:pointer}#drawwarn .dn{padding:3px 0;border-top:1px dotted #e6c9a6}
+#sheetside details{border-top:1px solid var(--line);padding:6px 8px}#sheetside details>summary{cursor:pointer;font-weight:700;font-size:12px;color:var(--ink)}
+#dset .opth{margin:8px 0 2px;padding-top:4px;border-top:1px dashed var(--line);font-size:11px;font-weight:700;color:var(--sub)}#dset details.sub{border-top:1px dashed var(--line);padding:4px 0 0;margin-top:8px}#dset details.sub>summary{font-weight:400;font-size:11px;color:var(--sub)}#optfl label{font-size:12px}#optfl input{width:4.5em}
+#sheetside select{font:inherit}
+#sheetmain{display:flex;flex-direction:column;min-width:0;min-height:0}
+#sheetbar{display:flex;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+#sheetbar .t{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#sheetbar .z{color:var(--sub);font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+#sheetbar button,#sheetbar .btn{padding:2px 8px}
+#sheetview{flex:1;min-height:0;cursor:grab}#sheetview.drag{cursor:grabbing}
+#sheetlist button{display:block;width:100%;text-align:left;margin-bottom:2px;white-space:normal;border-color:transparent}
+#sheetlist button.on{background:var(--sel);color:var(--accent)}
+#sheetview{overflow:auto;padding:10px;background:#e9e9e5}
+#sheetview svg{width:100%;height:auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);display:block;max-width:none}
+/* 図面の手直し（Issue #3）：編集のときだけ、選べる要素・手直し済み・選んだ要素に色 */
+#sheetview.drawedit{cursor:default}#sheetview.drawedit g[data-k]{cursor:pointer}
+#sheetview.drawedit g[data-k]:hover>*{stroke:#1a73e8}#sheetview.drawedit g[data-k]:hover>text{stroke:none;fill:#1a73e8}
+#sheetview.drawedit g[data-e]>*{stroke:#c26a00}#sheetview.drawedit g[data-e]>text{stroke:none;fill:#c26a00}
+#sheetview.drawedit g.edsel>*{stroke:#1a73e8!important;stroke-width:.5}#sheetview.drawedit g.edsel>text{stroke:none!important;fill:#1a73e8}
+#sheetview.dark{background:#111}#sheetview.dark svg{background:#1e1e1e}#sheetview.dark svg>rect:first-of-type{fill:#1e1e1e}
+#sheetview.dark svg line,#sheetview.dark svg path,#sheetview.dark svg polyline,#sheetview.dark svg polygon,#sheetview.dark svg circle,#sheetview.dark svg rect{stroke:#bbb}
+#sheetview.dark svg text{fill:#ddd}#sheetview.dark svg circle[fill="#fff"]{fill:#1e1e1e}
+#sheetview.dark g[data-l]>*{stroke:var(--lc,#fff)}#sheetview.dark g[data-l]>text{fill:var(--lc,#fff);stroke:none}
+#sheetview.dark svg polygon[fill="#c8c8c8"]{fill:#454545;stroke:none!important}
+#sheetview g[data-oc]>*{stroke:var(--oc)!important}#sheetview g[data-oc]>text{fill:var(--oc)!important;stroke:none!important}
+#sheetview g[data-od]>*,#sheetview g[data-lod]>*{stroke-dasharray:var(--od)}#sheetview g.layoff{display:none}
+#sheetview:not(.dark) g[data-oc="#ffffff"]>*{stroke:#000!important}#sheetview:not(.dark) g[data-oc="#ffffff"]>text{fill:#000!important}
+#sheetview.drawedit g[data-oc].edhover>*{stroke:#4a90ff!important}#sheetview.drawedit g[data-oc].edhover>text{fill:#4a90ff!important;stroke:none!important}
+#sheetview.dark.drawedit g[data-e]>*{stroke:#ff9d2e}#sheetview.dark.drawedit g[data-e]>text{fill:#ff9d2e;stroke:none}#sheetview.dark.drawedit g.edhover>*{stroke:#6fb1ff}#sheetview.dark.drawedit g.edhover>text{fill:#6fb1ff;stroke:none}#sheetview.dark #cadcur line,#sheetview.dark #cadcur rect{stroke:#ddd}
+#edprops table.props{width:100%;font-size:12px;border-collapse:collapse;margin:4px 0}#edprops th{text-align:left;font-weight:400;color:var(--sub);white-space:nowrap;padding:1px 6px 1px 0;width:5em}
+#edprops td{padding:1px 0}#edprops select,#edprops input{width:100%;font-size:12px}#edprops input[type=number]{width:6em}
+#edlayers summary{font-size:12px}.laycur{font-size:12px;margin:2px 0}.laycur select{max-width:12em;font-size:12px}
+table.laytab{width:100%;font-size:11.5px;border-collapse:collapse}table.laytab td,table.laytab th{padding:0 3px;white-space:nowrap}table.laytab td:nth-child(2){max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.laytab .sw{display:inline-block;width:10px;height:10px;border:1px solid #888;vertical-align:middle}
+#cadbg.on{background:#333;color:#fff}
+#edbtn.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
+#sheetview.drawedit{cursor:default}#sheetview.drawedit svg{cursor:none}
+#sheetview.drawedit g.edhover>*{stroke:#4a90ff;stroke-width:.35}#sheetview.drawedit g.edhover>text{stroke:none;fill:#4a90ff}
+#sheetview.drawedit g.edsel>*{stroke-dasharray:1.2 .7}#sheetview.drawedit g.edsel>text{stroke-dasharray:none}
+/* 選んだ・載せた要素の線は、拡大率によらず画面で同じ太さ（縮めたモデルの空間でも見える） */
+#sheetview.drawedit g.edsel>:not(text){vector-effect:non-scaling-stroke;stroke-width:2px!important;stroke-dasharray:7 4!important}
+#sheetview.drawedit g.edhover:not(.edsel)>:not(text){vector-effect:non-scaling-stroke;stroke-width:1.5px}
+#sheetview.drawedit g.edsel>text{fill:#1a73e8!important}
+#cadtip{position:fixed;z-index:50;pointer-events:none;background:rgba(255,255,255,.95);border:1px solid #9ab;border-radius:3px;padding:2px 6px;font:11px/1.5 Consolas,"MS Gothic",monospace;color:#333;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#cadtip .sn{color:#b37b00}#cadtip .f b{background:#1a73e8;color:#fff;padding:0 3px;border-radius:2px;font-weight:400}
+#cadstat b{cursor:pointer;user-select:none}#cadstat .xy{font-variant-numeric:tabular-nums}
+#cadbar{background:#fff;border-top:1px solid var(--line);font:12px/1.5 Consolas,"MS Gothic",monospace;padding:2px 8px}
+#cadlog{color:#666;min-height:3em;max-height:4.5em;overflow:hidden}
+#cadbar .cadline{display:flex;gap:6px;align-items:center}#cadprompt{white-space:nowrap;color:#1a4d8f}
+#cadcmd{flex:1;border:none;outline:none;font:inherit;background:transparent;min-width:4em}
+#cadstat{white-space:nowrap;color:#666}#cadstat b{font-weight:400;padding:0 4px;border:1px solid #ccc;border-radius:3px;color:#999}#cadstat b.on{color:#1a73e8;border-color:#1a73e8}
+#dedit .edrow{display:flex;gap:4px;align-items:center;padding:2px 0;border-bottom:1px solid var(--line);font-size:12px}
+#dedit .edrow span{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dedit .edrow.lost span{color:#b00}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:3px 8px;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#fff;color:var(--sub);font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+/* 入力の表：数は右寄せ・桁をそろえる。見出しは単位を小さく添える。見出しと符号の列は動かさない */
+table.xl td>input[type=number],table.xl td>input.n{text-align:right;font-variant-numeric:tabular-nums}
+table.xl th .u{font-weight:400;color:var(--sub);font-size:11px;margin-left:3px}
+#gridbody table.xl:not(.rs-flat) thead th,#foundbody table.xl:not(.rs-flat) thead th{position:sticky;top:calc(var(--gbh,44px) + var(--bkh,0px) - 1px);z-index:2}
+#tgrid>#gridbar,#tfound>#gridbar{z-index:6}
+table.xl .xl-frz{position:sticky;z-index:1;background-color:#fff}table.xl thead .xl-frz{z-index:3;background:#f1f3f5}
+table.xl td.xl-frz:not(.rs-pick){box-shadow:inset -1px 0 0 #cfd3d8}
+table.xl td.xl-bad,table.xl td.xl-bad>input{background:#fde8e6!important;outline:2px solid #c0392b;outline-offset:-2px}
+td input{width:210px}
+tr.assumed td{color:var(--warn)}
+.prop{display:grid;grid-template-columns:70px 1fr;gap:2px 8px}
+.prop dt{color:var(--sub)}
+.prop dd{margin:0;word-break:break-all}
+#beam-tops input{width:7em}
+#drawing-reference label{display:block;margin:5px 0}
+#drawing-reference textarea{display:block;width:100%;resize:vertical}
+#warnings li{color:var(--warn);margin-bottom:3px}
+#warnings{padding-left:16px;margin:0}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#cmdbar{position:absolute;left:8px;right:8px;bottom:6px;display:flex;align-items:center;gap:6px;background:rgba(35,38,42,.92);border-radius:4px;padding:3px 8px;z-index:3}
+#cmdbar #cmdprompt{color:#ffd400;white-space:nowrap;font-size:12px}
+#cmdbar input{flex:1;background:transparent;border:0;color:#fff;font:12px Consolas,"MS Gothic",monospace;outline:none}
+#cmdsug{position:absolute;bottom:100%;left:80px;background:#26282c;color:#ddd;border:1px solid #444;border-radius:3px;font:12px Consolas,monospace;display:none;min-width:200px}
+#cmdsug div{padding:2px 8px;cursor:pointer}#cmdsug div.cur,#cmdsug div:hover{background:#4a4d54}
+#cmdlog{position:absolute;bottom:100%;right:0;max-width:60%;max-height:40vh;overflow:auto;background:rgba(35,38,42,.92);color:#ddd;font:12px Consolas,"MS Gothic",monospace;white-space:pre-wrap;padding:4px 8px;border-radius:4px 4px 0 0;display:none}
+#cmdlog .ok{color:#6fd08c}#cmdlog .err{color:#ff7b72}#cmdlog .in{color:#9ecbff}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#23262a;color:#fff;padding:6px 14px;border-radius:4px;display:none;max-width:80%;z-index:5}
+#busy{position:fixed;inset:0;background:transparent;display:none;align-items:center;justify-content:center;gap:.4em;font-weight:700;z-index:4;cursor:progress}#busy>span{visibility:hidden}#busy.show{background:rgba(255,255,255,.6)}#busy.show>span{visibility:visible}#busy .bt{font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
+#bgwork{position:fixed;right:12px;bottom:48px;z-index:5;display:none;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}#bgwork.on{display:flex}#bgwork div{background:rgba(35,38,42,.92);color:#fff;padding:4px 10px;border-radius:4px;font-size:12px;font-variant-numeric:tabular-nums}#sheetlist.is-stale button{color:var(--sub)}#sheetlist.is-stale.ed{opacity:.55;pointer-events:none}#sheetstale{font-size:11px;color:var(--warn);padding:4px 10px 0}#sheetq{margin:6px 8px 0;width:calc(100% - 16px)}#sheetlist .nohit{color:var(--sub);font-size:12px;padding:6px 4px}#sheetlist .drawerr{margin:6px 0;padding:6px 8px;border:1px solid #e6c9a6;background:#fdf6ee;border-radius:4px;font-size:12px;color:var(--warn)}#exinfo{font-size:11px;color:var(--sub);white-space:nowrap}
+.empty{color:var(--sub)}
+#treb.on{display:flex;flex-direction:column;background:#fff}
+#rebmode{display:flex;gap:0;border-bottom:1px solid var(--line);flex:none}#rebmode button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 14px;background:transparent;font-weight:600;color:var(--sub)}
+#rebmode button.on{color:var(--accent);border-bottom-color:var(--accent)}
+#reb3dhost{flex:1;min-height:0;position:relative;display:flex}#reb3dhost>#bim3d{flex:1}#treb.sec #reb3dhost{display:none}#rebsec:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+body.rebtab #left>*:not(.rebkeep):not(#rebox){display:none}body.rebtab #left>h2.rebkeep{margin-top:2px}
+#rebbar{display:flex;gap:14px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#rebbar select{font:inherit}
+#rebbar label.chk{display:inline-flex}
+#rebbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+#reblist{overflow:auto;border-right:1px solid var(--line)}
+#reblist tr{cursor:pointer}
+#reblist td{white-space:normal;vertical-align:top}
+#reblist tr:hover td{background:var(--bg)}
+#reblist tr.on td{background:var(--sel)}
+.sev{display:inline-block;padding:0 6px;border-radius:3px;color:#fff;font-size:11px;white-space:nowrap}
+.sev.error{background:#c5221f}.sev.warn{background:#b06000}.sev.info{background:#6a6f76}
+#rebfig{overflow:auto;padding:12px}
+#rebfig svg{width:100%;max-height:300px;background:#fff;border:1px solid var(--line);margin-bottom:6px}
+#rebfig .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+#rebfig h3{font-size:12px;margin:8px 0 4px;color:var(--sub)}
+#rebfig .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px 8px;margin:6px 0}
+#rebfig .form label{font-size:11px;color:var(--sub);display:block}
+#rebfig .form input{font:inherit;width:100%;padding:2px 4px;border:1px solid var(--line);border-radius:3px}
+.legend{font-size:11px;color:var(--sub)}
+#tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+#tools button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* モデル タブで図と並べて 3D が狭いとき：右の操作ボタンを視点ボタンの下の段へ（「Y 方向」にかからない） */
+#bim3d{container-type:inline-size}
+@media (min-width:901px){@container (max-width:820px){body:not(.lay-a) #tools{top:46px;left:8px;max-width:none;justify-content:flex-start}}}
+#mode{position:absolute;top:44px;right:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:12px;display:none;max-width:300px}
+#rebox .cnt{font-weight:700;margin:2px 0 6px}.ist{display:inline-block;border-radius:8px;padding:0 6px;font-size:11px;color:#fff;background:#6a6f76}.ist.doing{background:#1a73e8}.ist.done{background:#2e7d32}.ist.skip{background:#8a8f96}
+.iss{display:flex;flex-direction:column;gap:4px}.jd svg{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}.iss textarea,.iss input,.iss select{font:inherit;width:100%;box-sizing:border-box}table.sug{width:100%;border-collapse:collapse;margin:4px 0;table-layout:fixed}table.sug td{white-space:normal;overflow-wrap:anywhere}table.sug th.num,table.sug td.num{width:74px;text-align:right}table.sug td,table.sug th{border-bottom:1px solid var(--line);padding:3px 4px;font-size:12px;vertical-align:top}table.sug .k{color:var(--sub);font-size:11px}table.sug tr.best td{background:#eef7ee}#rebox .rbsum{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}#rebox .btns{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+#rebox .grp{border:1px solid var(--line);border-radius:4px;padding:4px 6px;margin:3px 0;cursor:pointer;font-size:12px;background:#fff}
+#rebox .grp:hover{border-color:var(--accent)}#rebox .grp.on{background:var(--sel);border-color:var(--accent)}
+#rebox .grp .k{color:var(--sub);font-size:11px}
+#rebox table td,#rebox table th{padding:1px 4px;font-size:11px}
+.edit{display:grid;grid-template-columns:34px 1fr 1fr 1fr;gap:3px 4px;align-items:center;margin:4px 0}
+.edit input,.edit select,.ed1 input,.ed1 select{font:inherit;font-size:12px;width:100%;padding:2px 4px;border:1px solid var(--line);border-radius:3px;min-width:0}
+.eoff{display:flex;align-items:center;gap:6px;margin:3px 0}.eoff select{flex:0 0 76px;min-width:0}.eoff input{flex:1;min-width:0;width:0}
+.ed1{display:grid;grid-template-columns:52px 1fr;gap:3px 6px;align-items:center;margin:4px 0}
+.row{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:4px 0}
+.mobonly{display:none}
+#t3d canvas{touch-action:none}
+@media (max-width:900px){
+  body{font-size:14px}
+  header{gap:6px;padding:6px 8px;flex-wrap:nowrap;overflow:hidden}
+  header .sub,header a.btn[href="/api/kit"],header #quit,header a.btn[href="/help.html"]{display:none}
+  header .brand .logo{font-size:15px}
+  #project{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--sub)}
+  nav,header{scrollbar-width:none}nav::-webkit-scrollbar,header::-webkit-scrollbar{display:none}
+  .mobonly{display:flex;gap:4px}
+  #tfile.on{grid-template-columns:1fr;gap:8px;padding:12px}
+  header button,header .btn{padding:6px 10px;white-space:nowrap}
+  main,main.wide{grid-template-columns:1fr!important;grid-template-rows:1fr!important;overflow:hidden}
+  #left,#right{display:block;visibility:hidden;transform:translateY(105%);will-change:transform;overscroll-behavior:contain;position:fixed;left:0;right:0;bottom:0;max-height:62vh;z-index:20;border-top:2px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+  .grab{display:block;position:sticky;top:-14px;z-index:2;height:34px;margin:-14px -14px 4px;background:var(--panel);border-radius:12px 12px 0 0;touch-action:none;cursor:grab}.grab::after{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#bbb}
+  nav{overflow-x:auto;white-space:nowrap;padding:4px 4px 0}nav button{flex:0 0 auto;padding:6px 10px}
+  #views{top:6px;left:6px;right:6px;flex-wrap:nowrap;max-width:none;overflow-x:auto;scrollbar-width:none}#views button{padding:6px 8px;flex:0 0 auto}
+  #tools{top:auto;bottom:50px;right:6px;left:6px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}#tools button{padding:6px 8px;flex:0 0 auto}
+  #views::-webkit-scrollbar,#tools::-webkit-scrollbar{display:none}
+  #hint{display:none!important}
+  #cmdbar{left:4px;right:4px;bottom:calc(4px + env(safe-area-inset-bottom));padding:6px 8px}#selchip{bottom:auto;top:8px;left:50%;transform:translateX(-50%)}#cmdbar input{font-size:16px}#cmdprompt{font-size:11px}
+  #cmdlog{max-width:100%;left:0;max-height:30vh}
+  #toast{bottom:64px;max-width:92%}
+  #bgwork{bottom:108px;right:8px}
+  .tab{overflow:auto}
+}
+/* ---- CAD の画面（Issue #13） ---- */
+body.cs-on{overflow:hidden}
+#cadshell{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:30px 24px 25px auto 26px minmax(0,1fr) 24px auto 26px;background:#2f3338;color:#e4e4e4;font:12px/1.4 "Yu Gothic UI","Meiryo",sans-serif;user-select:none}
+#cadshell button{font:inherit;color:inherit}
+.cs-title{display:flex;align-items:center;gap:2px;background:#26292d;padding:0 0 0 6px}
+.cs-logo{width:22px;height:22px;border-radius:50%;background:#fff;color:#1a73e8;font:700 13px/22px sans-serif;text-align:center;margin-right:6px}
+.cs-qa{background:none;border:0;padding:2px 3px;color:#ddd;cursor:pointer}.cs-qa:disabled{color:#6c7075;cursor:default}
+.cs-ws{margin:0 10px;padding:1px 8px;background:#3a3e44;border:1px solid #4a4f55;color:#ccc}
+.cs-tt{flex:1;text-align:center;color:#ddd;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-mode{flex:none;margin:0 8px;padding:1px 8px;border-radius:999px;background:#5a3a78;color:#f1e8fa;font-size:11.5px;white-space:nowrap}
+.cs-win button{background:none;border:0;width:40px;height:30px;color:#ccc;cursor:pointer}.cs-win button:not([disabled]):hover{background:#c42b1c;color:#fff}.cs-win button[disabled]{cursor:default}
+.cs-menu{display:flex;gap:2px;background:#2f3338;padding-left:52px}
+.cs-mi{padding:3px 9px;cursor:pointer;color:#e0e0e0}.cs-mi:hover{background:#454b52}
+.cs-tabs{display:flex;gap:1px;background:#2f3338;padding-left:6px;border-bottom:1px solid #23262a}
+.cs-tabs span{padding:3px 14px;color:#cfcfcf}.cs-tabs span.on{background:#3b4047;color:#fff;border-top:2px solid #3a8ee6}.cs-tabs span.dis{color:#7b8087}
+.cs-ribbon{display:flex;background:#3b4047;border-bottom:1px solid #23262a;overflow-x:auto;overflow-y:hidden}
+.cs-panel{display:flex;flex-direction:column;border-right:1px solid #50565d;flex:none}
+.cs-pb{display:flex;align-items:flex-start;gap:2px;padding:4px 6px 0;min-height:84px}
+.cs-pt{text-align:center;color:#c9c9c9;padding:1px 0 3px;font-size:11.5px;border-top:1px solid #454a51;background:#363a40}
+.cs-b{display:flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:2px;padding:1px 4px;cursor:pointer;white-space:nowrap;color:#e6e6e6}
+.cs-b:hover:not(.dis){background:#4b5259;border-color:#5d656e}.cs-b.dis{color:#73787e;cursor:default}
+.cs-b.big{flex-direction:column;padding:2px 6px;min-width:44px;font-size:11.5px}.cs-b.big span{max-width:72px;white-space:normal;text-align:center;line-height:1.2}
+.cs-b svg{flex:none}.cs-b:not(.dis) svg{color:#7fc3ff}.cs-b.dis svg{color:#6a6f75}
+.cs-sm{display:grid;grid-template-rows:repeat(3,26px);grid-auto-flow:column;gap:1px 4px;padding-top:1px}
+.cs-col{display:flex;flex-direction:column;gap:3px;padding-top:2px}
+.cs-icons{display:flex;gap:1px}
+.cs-layrow{display:flex;align-items:center;gap:4px}.cs-sw{width:12px;height:12px;border:1px solid #8b9097;flex:none;background:transparent}
+.cs-laynote{font-size:10.5px;line-height:13px;color:#9aa0a6;white-space:nowrap}.cs-laynote.sel{color:#7fc3ff}
+#cadshell select.sel{box-shadow:0 0 0 1px #3a8ee6}.cs-ib{background:none;border:0;padding:1px;color:#6a6f75}.cs-ib:not(.dis){color:#cfd3d7;cursor:pointer}.cs-ib:not(.dis):hover{background:#3d434a}
+#cadshell select{background:#2b2f34;color:#e4e4e4;border:1px solid #555b62;font:11.5px "Yu Gothic UI",sans-serif;height:22px;min-width:170px}
+.cs-doc{display:flex;align-items:flex-end;background:#2b2f34;padding-left:30px;border-bottom:1px solid #1e2124}
+.cs-dt{padding:3px 16px;background:#3b4047;color:#fff;border:1px solid #50565d;border-bottom:0}.cs-x{padding:3px 8px;cursor:pointer;color:#aaa}.cs-x:hover{color:#fff}
+.cs-mid{display:flex;min-height:0;overflow:hidden}
+.cs-pal{display:flex;flex:none;background:#2f3338;border-right:1px solid #1e2124}
+.cs-palv{writing-mode:vertical-rl;width:20px;padding:8px 0;color:#bbb;cursor:pointer;text-align:center;border-right:1px solid #1e2124;background:#2b2f34}
+.cs-palv:hover{color:#fff}.cs-palc{display:none;width:300px;overflow:auto;padding:6px 8px;background:#f4f5f6;color:#222}
+.cs-pal.open .cs-palc{display:block}
+.cs-palc .cs-hide{display:none!important}
+.cs-cv{position:relative;flex:1;display:flex;min-width:0;min-height:0;background:#9c9c9c}
+#cadshell #sheetview{flex:1;background:#9c9c9c;padding:6px;min-height:0;height:100%;box-sizing:border-box}
+#cadshell #sheetview svg{box-shadow:0 0 0 1px #777}
+.cs-cube{position:absolute;right:24px;top:18px;width:96px;height:96px;border-radius:50%;border:10px solid rgba(70,70,70,.55);z-index:3;font:600 13px sans-serif;color:#eee}
+.cs-cube span{position:absolute;text-shadow:0 0 2px #333}.cs-cube span:nth-child(1){top:-14px;left:31px}.cs-cube span:nth-child(2){right:-13px;top:26px}.cs-cube span:nth-child(3){bottom:-15px;left:32px}.cs-cube span:nth-child(4){left:-14px;top:26px}
+.cs-cube b{position:absolute;left:18px;top:22px;width:40px;height:30px;background:rgba(200,200,200,.85);color:#555;font:600 11px/30px sans-serif;text-align:center;cursor:pointer}
+.cs-lay{display:flex;align-items:stretch;gap:0;background:#3b4047;border-top:1px solid #23262a;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;height:24px}.cs-lay::-webkit-scrollbar{display:none}.cs-lt,.cs-lt0{display:flex;align-items:center}
+.cs-lt0{padding:0 12px;color:#ccc}.cs-lt{padding:2px 9px;cursor:pointer;color:#ddd;border-right:1px solid #2b2f34;font-size:11.5px}.cs-lt:hover{background:#4b5259}.cs-lt.on{background:#e8e8e8;color:#111;font-weight:600}
+.cs-cmd{background:#2b2f34;border-top:1px solid #1e2124}
+#cadshell #cadbar{background:#f7f7f7;color:#111;border:1px solid #1e2124;margin:4px 10px 4px 34px;padding:0;font:12.5px/1.6 "MS Gothic",Consolas,monospace}
+#cadshell #cadlog{color:#333;min-height:5.2em;max-height:5.2em;padding:0 6px;background:#fff;overflow:hidden}
+#cadshell #cadbar .cadline{border-top:1px solid #ccc;padding:0 6px;background:#fff}#cadshell #cadprompt{color:#111}
+.cs-status{display:flex;align-items:center;gap:10px;background:#2b2f34;padding:0 8px;color:#ddd;border-top:1px solid #1e2124}
+.cs-xy{min-width:170px;font-variant-numeric:tabular-nums}.cs-st{flex:1;display:flex;justify-content:center}
+#cadshell #cadstat{color:#ccc}#cadshell #cadstat .xy{display:none}#cadshell #cadstat b{border-color:#5d656e;color:#8b9097;margin:0 2px;padding:0 6px}#cadshell #cadstat b.on{color:#7fc3ff;border-color:#3a8ee6;background:#33414f}
+.cs-sc{color:#ddd}.cs-brand{color:#aaa;font-weight:600}
+.cs-drop{position:fixed;z-index:60;background:#f4f4f4;color:#111;border:1px solid #888;box-shadow:2px 2px 6px rgba(0,0,0,.4);min-width:200px;padding:2px 0}
+.cs-di{padding:3px 24px;cursor:pointer;display:flex;justify-content:space-between;gap:20px}.cs-di:hover:not(.dis){background:#cfe3fb}.cs-di.dis{color:#999;cursor:default}.cs-di i{font-style:normal;font-size:10.5px;color:#aaa}
+.cs-drop hr{border:0;border-top:1px solid #ccc;margin:2px 0}.cs-drop{max-height:70vh;overflow-y:auto}.cs-ribbon.off{display:none}.cs-tabs span[data-tab]{cursor:pointer}.cs-tabs span[data-tab]:not(.on):hover{color:#fff}
+/* CAD の画面の図：灰色の背景、白（色 7）は黒で */
+#cadshell #sheetview.dark{background:#9c9c9c}#cadshell #sheetview.dark svg{background:#a4a4a4}#cadshell #sheetview.dark svg>rect:first-of-type{fill:#a4a4a4}
+#cadshell #sheetview.dark svg line,#cadshell #sheetview.dark svg path,#cadshell #sheetview.dark svg polyline,#cadshell #sheetview.dark svg polygon,#cadshell #sheetview.dark svg circle,#cadshell #sheetview.dark svg rect{stroke:#202020}
+#cadshell #sheetview.dark svg text{fill:#111}#cadshell #sheetview.dark svg circle[fill="#fff"]{fill:#a4a4a4}#cadshell #sheetview.dark svg polygon[fill="#c8c8c8"]{fill:#7a7a7a}
+#cadshell #sheetview.dark g[data-l]>*{stroke:var(--lc,#111)}#cadshell #sheetview.dark g[data-l]>text{fill:var(--lc,#111)}#cadshell #sheetview svg text{stroke:none!important}
+#cadshell #sheetview.dark #cadcur line,#cadshell #sheetview.dark #cadcur rect{stroke:#fff}
+#cadshell #sheetview.drawedit g[data-e]>*{stroke:#c0392b}#cadshell #sheetview.drawedit g[data-e]>text{fill:#c0392b;stroke:none}
+#cadshell #sheetview.drawedit g.edhover>*{stroke:#0050c8}#cadshell #sheetview.drawedit g.edhover>text{fill:#0050c8;stroke:none}
+#modelsvg>rect.msbg{fill:#7f7f7f!important;stroke:none!important}#modelsvg>text.mslabel{fill:#fff!important;font-weight:600}
+#sheetview svg svg.msheet{box-shadow:none}#modelsvg g.msslot.act>rect.mspaper{stroke:#2f7fe0!important;stroke-width:2.4}
+#modelsvg rect.mspaper{fill:#a4a4a4!important;stroke:#5a5a5a!important;stroke-width:.6}#sheetview:not(.dark) #modelsvg rect.mspaper{fill:#fff!important}
+#modelsvg g.msslot.live>image.msimg{display:none}#modelsvg image.msimg{image-rendering:auto}
+#scdlg{width:min(1040px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:10px;color:var(--fg,#202124);background:var(--panel,#fff);font:inherit}
+#scdlg::backdrop{background:#131b29a6}
+#scdlg .scbox{padding:18px 22px}
+#scdlg .sc-head,#scdlg .sc-details,#scdlg .sc-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#scdlg h3{margin:0;font-size:1.2rem}#scdlg p{margin:5px 0 12px}
+#scdlg .sc-map{overflow-x:auto;background:#eaf0f5;border:1px solid #c9d4df;border-radius:8px;padding:10px;color:#1e2d3e}
+#scdlg .sc-board{min-width:840px;display:grid;gap:5px}
+#scdlg .sc-row{display:flex;gap:5px}
+#scdlg .sc-key{flex:var(--sc-w,1) 1 0;min-width:0;min-height:40px;border:1px solid #c2ceda;border-radius:5px;background:#f4f7fa;color:#4e6072;padding:5px;display:grid;align-content:center;text-align:left}
+#scdlg button.sc-key{background:#fff;color:#202e40;cursor:pointer}
+#scdlg button.sc-key:hover{border-color:#3678bd;background:#f4f9ff}
+#scdlg button.sc-key[aria-pressed=true]{border-color:#175ab3;background:#e2efff;color:#163d71}
+#scdlg button:focus-visible,#scdlg select:focus-visible,#scdlg input:focus-visible,#scdlg summary:focus-visible{outline:2px solid #2272ca;outline-offset:2px}
+#scdlg kbd{font:600 .83rem/1.2 Consolas,monospace}
+#scdlg .sc-key small{font-size:.75rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#scdlg .sc-note{color:#455667;font-size:.84rem}
+#scdlg .sc-details{padding:12px 0;min-height:52px}
+#scdlg .sc-details strong{display:block;font-size:.95rem}#scdlg .sc-details p{margin:3px 0 0}
+#scdlg details{border-top:1px solid var(--line);padding-top:10px}
+#scdlg summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+#scdlg .sctab{max-height:34dvh;overflow:auto;border:1px solid var(--line);margin:8px 0}
+#scdlg table{border-collapse:collapse;width:100%;font-size:.84rem}
+#scdlg th{position:sticky;top:0;background:#eef2f6;text-align:left;padding:5px 8px}
+#scdlg td{padding:4px 8px;border-bottom:1px solid var(--line)}
+#scdlg td input{max-width:100%}
+@media(max-width:600px){#scdlg .scbox{padding:12px}#scdlg .sc-details{align-items:flex-start}}
+#toast{z-index:120!important}
+/* ツールの版と、データの日付（元のファイル・読み込み・保存） */
+.ver{font-size:11px;color:var(--sub);white-space:nowrap;cursor:default}
+#project .pd{font-size:11px;color:var(--sub);margin-left:10px}
+/* 上の帯：物件名が長いときは物件名を詰め、日時は最後まで出す */
+#project{display:flex;align-items:baseline;min-width:0}#project .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#project .pd{flex:none;white-space:nowrap}
+#toast{bottom:56px}#drawwait{color:var(--accent);white-space:nowrap}
+#mode>b:first-child{display:block;color:var(--accent);margin-bottom:2px}#mode .dialeg{margin:4px 0;font-size:12px}#mode .row button{flex:1 1 auto}
+/* ---- 画面の見直し（2026-11-25）：色はここの変数で変える ---- */
+:root{--sub:#596069;
+  --hdr:#1e2a36;--hdr-ink:#e3e9ef;--hdr-sub:#9fb0c0;--hdr-btn:#d5dde5;--hdr-hover:rgba(255,255,255,.12);--hdr-line:#435161;--hdr-main:#7fa3c4;--hdr-quit:#f0b9b0;
+  --chip:#c46a0c;--chip-hover:#d97a16;--warnbox-bg:#fffaf3;--warnbox-line:#e9c9a3;--tab-hover:#f3f6f9}
+body{font-size:13.5px}
+header{background:var(--hdr);color:#fff;border-bottom:0;padding:6px 14px;gap:8px}
+.brand .logo{color:#fff}.brand .sub{color:var(--hdr-sub)}
+header .ver,#project .pd{color:var(--hdr-sub)}
+#project{color:var(--hdr-ink)}
+header .btn,header button{background:transparent;border-color:transparent;color:var(--hdr-btn)}
+header .btn:hover,header button:hover{background:var(--hdr-hover);color:#fff;border-color:transparent}
+header .btn.main{border-color:var(--hdr-main);color:#fff;font-weight:600}
+header .sep{width:1px;height:20px;background:var(--hdr-line);margin:0 4px}
+header #quit{color:var(--hdr-quit)}
+#warnchip{background:var(--chip);color:#fff;border:0;border-radius:11px;padding:2px 11px;font-size:12px;font-weight:600}
+#warnchip:hover{background:var(--chip-hover);color:#fff}
+nav{background:#fff;padding:0 8px;gap:0;border-bottom:1px solid var(--line)}
+nav button{font-size:14px;padding:8px 16px 7px;border:0;border-bottom:3px solid transparent;border-radius:0;color:#3b4148;background:transparent}
+nav button:hover{color:var(--accent);background:var(--tab-hover)}
+nav button.on{background:transparent;border:0;border-bottom:3px solid var(--accent);color:var(--accent);font-weight:700;margin-bottom:-1px}
+nav .ntab-sep{width:1px;background:var(--line);margin:8px 6px;flex:none}
+.legend{font-size:12px}
+h2{font-size:12px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:3px;margin:16px 0 6px}
+aside{padding:12px 14px}
+#hint{bottom:44px;font-size:12px}
+/* 図面タブの左：「図面」「設定・手直し」を切り替え、どちらも縦にスクロール */
+#sheetside{overflow:hidden}
+#sidetabs{display:flex;border-bottom:1px solid var(--line);flex:none}
+#sidetabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;padding:7px 0 6px;font-weight:600;color:var(--sub);background:#fafafa}
+#sidetabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+#sidepane-list,#sidepane-set{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+#sheetside[data-pane=list] #sidepane-set,#sheetside[data-pane=set] #sidepane-list{display:none}
+#sheetlist{flex:1}
+#sidepane-set details>summary{padding:4px 0;font-size:13px}
+#sheetbar{gap:4px;padding:6px 10px}
+#sheetbar .t{font-size:14px}
+#sheetbar .grp{display:inline-flex;gap:3px;align-items:center;padding-left:10px;margin-left:6px;border-left:1px solid var(--line)}
+#sheetbar .gl{font-size:11px;color:var(--sub);margin-right:3px}
+#edbtn:not(.on){border-color:var(--accent);color:var(--accent);font-weight:600}
+/* ファイル タブ：注意は箱にして黒字・印だけ色 */
+#tfile h3{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:3px}
+#warnbox{border:1px solid var(--warnbox-line);background:var(--warnbox-bg);border-radius:6px;padding:8px 10px 8px 4px}
+#warnings li{color:var(--ink);margin-bottom:5px}#warnings li::marker{color:var(--warn)}
+@media (max-width:700px){header #warnchip,header .ver,#project .pd,header .sep{display:none}nav .ntab-sep{display:none}}
+/* スマホの幅：上の帯のボタンが右で切れないよう、ショートカット（キー操作の設定）を隠して詰める。入りきらなければ横にずらせる */
+@media (max-width:700px){header #scbtn{display:none}header{overflow-x:auto}header button,header .btn{padding:6px 8px}header .brand .logo{letter-spacing:1px}}
+
+/* 断面の表：入力欄を縮める */
+#tsec>table td input{width:16em;max-width:100%}#tsec>table{width:auto;min-width:60%}
+/* 数量：上に合計のカード、種別ごとに見出し行 */
+#tqty.tab{padding:0}
+.qsum{display:flex;gap:10px;flex-wrap:wrap;padding:12px 12px 4px;align-items:stretch}
+.qcard{border-radius:10px;padding:8px 14px;background:var(--card-sub);min-width:150px}
+.qcard .k{font-size:11.5px;color:var(--sub)}.qcard .v{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.qsum .sp{flex:1}.qsum .btn{align-self:center}
+#tqty table{margin:4px 12px;width:calc(100% - 24px)}#tqty tr.qg td{background:#eef2f6;font-weight:700;color:var(--ink);border-top:1px solid #cfd6de}
+#tqty tr.qg td .n{font-weight:400;color:var(--sub);margin-left:8px}
+/* 配筋：件数を札に、箇所を折り返さない */
+#rebcount{display:inline-flex;gap:6px}
+.pill{display:inline-block;border-radius:11px;padding:1px 10px;font-size:12px;font-weight:700;color:#fff}
+.pill.e{background:#c5221f}.pill.w{background:#b06000}.pill.i{background:#6a6f76}
+#reblist td:nth-child(2){white-space:nowrap}#reblist td:nth-child(4){font-size:11px;color:var(--sub);min-width:12em}
+#reblist tr:nth-child(even) td{background:#fbfbfa}
+/* 層・通り芯：表を左から並べる */
+#gridbody{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+#gridbar .legend,#gridbar .xlhelp{flex:1 1 400px}
+button.primary:disabled{background:#aebdca;border-color:#aebdca;opacity:1}
+/* 基礎・杭：欄ごとに箱、空の表は案内 */
+#foundbody{background:#f7f7f5}
+#foundbody section{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+#foundbody section h3{font-size:13px;color:var(--ink);margin:0 0 6px}
+#foundbody section:has(table.xl tbody:empty)>h3::after{content:"まだ入っていません。下の「追加」で足すか、Excel の表を選んで貼り付けます（Ctrl+V）";font-weight:400;color:var(--sub);font-size:12px;margin-left:10px}
+/* CAD の画面を詰める：図面を広く（上の帯を 1 段に・リボンを低く・畳める・スクロールバーなし・コマンド欄 2 行） */
+#cadshell{grid-template-rows:26px 21px auto minmax(0,1fr) 21px auto 21px}
+#cadshell.fold .cs-ribbon{height:0;overflow:hidden;border:0}
+.cs-title{gap:1px}.cs-title .cs-menu{padding-left:8px;background:none}.cs-title .cs-mi{padding:3px 7px}.cs-logo{width:18px;height:18px;line-height:18px;font-size:11px;margin-right:2px}
+.cs-tt{text-align:right;padding-right:10px;color:#aeb3b9;font-size:12px}.cs-win button{width:auto;height:26px;padding:0 10px}
+.cs-tabs{position:relative}.cs-tabs span{padding:1px 12px}.cs-fold{position:absolute;right:4px;top:0;background:none;border:0;color:#bbb;cursor:pointer;padding:1px 8px}.cs-fold:hover{color:#fff}
+.cs-ribbon{scrollbar-width:none}.cs-ribbon::-webkit-scrollbar{display:none}
+.cs-pb{min-height:62px;padding:2px 5px 0}.cs-pt{padding:0 0 1px;font-size:10.5px;line-height:1.3}
+.cs-b.big{padding:1px 5px;font-size:11px}.cs-b.big svg{width:24px;height:24px}.cs-b{padding:0 4px}
+.cs-sm{grid-template-rows:repeat(3,20px);gap:0 3px;padding-top:0}#cadshell select{height:19px;min-width:150px}.cs-col{gap:1px;padding-top:1px}
+#cadshell #sheetview{padding:0;scrollbar-width:none}#cadshell #sheetview::-webkit-scrollbar{display:none}
+.cs-lay{height:21px}.cs-lt{padding:0 9px}
+#cadshell #cadbar{margin:2px 6px 2px 24px}#cadshell #cadlog{min-height:2.6em;max-height:2.6em;line-height:1.3}#cadshell #cadbar .cadline{line-height:1.5}
+.cs-status{font-size:11.5px}.cs-cube{transform:scale(.72);transform-origin:top right;right:10px;top:8px;opacity:.8}
+#laydlg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:12.5px/1.5 "Yu Gothic UI","Meiryo",sans-serif;color:#e4e4e4}
+#laydlg .box{background:#3b4047;border:1px solid #20242a;width:min(1100px,96vw);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#laydlg h3{margin:0;padding:6px 12px;font-size:13px;background:#2b2f34;display:flex;justify-content:space-between}#laydlg h3 b{cursor:pointer;font-weight:400}
+#laydlg .bar{display:flex;gap:6px;align-items:center;padding:6px 10px}#laydlg .bar input{flex:0 0 12em;background:#2b2f34;color:#eee;border:1px solid #555b62;padding:1px 6px}
+#laydlg .bar button{background:#4b5259;color:#eee;border:1px solid #5d656e;padding:1px 10px;cursor:pointer}#laydlg .tb{overflow:auto;margin:0 10px 10px;border:1px solid #20242a;background:#2f3338}
+#laydlg table{border-collapse:collapse;width:100%}#laydlg th{position:sticky;top:0;background:#2b2f34;text-align:left;padding:2px 8px;font-weight:400;color:#bbb;white-space:nowrap}
+#laydlg td{padding:1px 8px;border-bottom:1px solid #3b4047;white-space:nowrap}#laydlg tr.cur td{background:#33414f}#laydlg tr:hover td{background:#454b52}
+#laydlg select{background:#2b2f34;color:#eee;border:1px solid #555b62;height:20px;font-size:12px;max-width:13em}#laydlg .sw{display:inline-block;width:12px;height:12px;border:1px solid #111;vertical-align:-2px;margin-right:4px}
+#laydlg td input{background:#2b2f34;color:#eee;border:1px solid #555b62;height:18px;font-size:12px}#laydlg .ic{cursor:pointer;user-select:none;font-size:14px}#laydlg .ic.off{color:#6a6f75}#laydlg .n{text-align:right;color:#aaa}
+/* 文字スタイル・寸法スタイル管理の窓（画層の窓と同じ見た目） */
+#stydlg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:12.5px/1.5 "Yu Gothic UI","Meiryo",sans-serif;color:#e4e4e4}
+#stydlg .box{background:#3b4047;border:1px solid #20242a;width:min(1100px,96vw);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#stydlg h3{margin:0;padding:6px 12px;font-size:13px;background:#2b2f34;display:flex;justify-content:space-between}#stydlg h3 b{cursor:pointer;font-weight:400}
+#stydlg .bar{display:flex;gap:6px;align-items:center;padding:6px 10px}#stydlg .bar input{flex:0 0 12em;background:#2b2f34;color:#eee;border:1px solid #555b62;padding:1px 6px}
+#stydlg .bar button{background:#4b5259;color:#eee;border:1px solid #5d656e;padding:1px 10px;cursor:pointer}#stydlg .tb{overflow:auto;margin:0 10px 10px;border:1px solid #20242a;background:#2f3338}
+#stydlg table{border-collapse:collapse;width:100%}#stydlg th{position:sticky;top:0;background:#2b2f34;text-align:left;padding:2px 8px;font-weight:400;color:#bbb;white-space:nowrap}
+#stydlg td{padding:1px 8px;border-bottom:1px solid #3b4047;white-space:nowrap}#stydlg tr.cur td{background:#33414f}#stydlg tr:hover td{background:#454b52}
+#stydlg select{background:#2b2f34;color:#eee;border:1px solid #555b62;height:20px;font-size:12px;max-width:13em}#stydlg .sw{display:inline-block;width:12px;height:12px;border:1px solid #111;vertical-align:-2px;margin-right:4px}
+#stydlg td input{background:#2b2f34;color:#eee;border:1px solid #555b62;height:18px;font-size:12px}#stydlg .ic{cursor:pointer;user-select:none;font-size:14px}#stydlg .ic.off{color:#6a6f75}#stydlg .n{text-align:right;color:#aaa}
+#stydlg td button{background:#4b5259;color:#eee;border:1px solid #5d656e;padding:0 8px;cursor:pointer}#stydlg td input[type=checkbox]{height:auto}
+/* 印刷（PLOT）のダイアログ：web/js/21_cad_plot.js */
+#plotdlg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:12.5px/1.5 "Yu Gothic UI","Meiryo",sans-serif;color:#e4e4e4}
+#plotdlg .box{background:#3b4047;border:1px solid #20242a;max-width:96vw;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#plotdlg h3{margin:0;padding:6px 12px;font-size:13px;background:#2b2f34;display:flex;justify-content:space-between}#plotdlg h3 b{cursor:pointer;font-weight:400}
+#plotdlg .tb{margin:10px;border:1px solid #20242a;background:#2f3338}#plotdlg .bar{padding:6px 10px 10px}
+#plotdlg select,#plotdlg input{background:#2b2f34;color:#eee;border:1px solid #555b62;height:22px;font-size:12px}
+#plotdlg button{background:#4b5259;color:#eee;border:1px solid #5d656e;padding:1px 12px;cursor:pointer}#plotdlg button[data-a=go]{background:#2f6db0;border-color:#3a8ee6}
+/* ===== 画面の作り（A 案：左に縦のアイコンの帯、面は白いカード。2026-11-25 の A 案を main の画面に載せ直し 2026-11-27） =====
+   作りは body のクラス lay-a で切り替える（外せば main の並び）。色・幅・角の丸さは下の変数で変える。
+   広い画面（901px 以上）だけに効かせ、スマホ・タブレットは main の並びのまま */
+:root{--rail-w:84px;--rail-bg:var(--hdr);--rail-ink:#aebccb;--rail-hover:#2b3c4e;--rail-on:#2f6fa3;--rail-line:#3a4a5b;
+  --app-bg:#e8ecf0;--gap:10px;--card-r:12px;--card-shadow:0 1px 3px rgba(20,30,40,.10),0 4px 14px rgba(20,30,40,.05);--card-sub:#f6f8fa;
+  --float-shadow:0 2px 8px rgba(0,0,0,.14);--thumb-h:92px}
+/* はじめの画面：次に何をするかの手順カード（スマホでも折り返して出す） */
+#drop .steps{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+#drop .step{background:#fff;border-radius:var(--card-r);box-shadow:var(--float-shadow);padding:16px 18px;width:220px;text-align:left}
+#drop .step b{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--accent)}
+#drop .step .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;align-items:center;justify-content:center;flex:none}
+#drop .step p{margin:6px 0 0;font-size:12px;color:var(--sub)}
+/* 右の欄：何も選んでいないときの案内 */
+.guide{border-radius:10px;padding:10px 12px;background:var(--card-sub);margin-bottom:10px;color:var(--ink)}
+.guide h4{margin:0 0 6px;font-size:12.5px;color:var(--accent)}
+.guide dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12px}.guide dt{color:var(--sub);white-space:nowrap}.guide dd{margin:0}
+.guide kbd{font:11px Consolas,monospace;border:1px solid #c9ced4;border-bottom-width:2px;border-radius:3px;padding:0 4px;background:#fff}
+.guide .go{display:flex;flex-direction:column;gap:4px}.guide .go button{text-align:left}
+/* 縦の帯・浮かべた道具のアイコンと図面のサムネイルは、広い画面の A 案だけで出す */
+.th,nav .ic,#views .ic,#tools .ic{display:none}
+@media (min-width:901px){
+body.lay-a{grid-template-columns:var(--rail-w) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--app-bg)}
+body.lay-a>header{grid-column:1/-1;min-height:46px;flex-wrap:nowrap}
+body.lay-a>nav{grid-column:1;grid-row:2;flex-direction:column;padding:10px 7px;gap:4px;background:var(--rail-bg);border:0;overflow:auto;scrollbar-width:none}
+body.lay-a>nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 7px;font-size:11.5px;line-height:1.25;color:var(--rail-ink);border-radius:9px;border:0;width:100%;margin:0;text-align:center;white-space:normal;flex:none}
+body.lay-a>nav button .ic{display:block;width:24px;height:24px;margin:0}
+body.lay-a>nav button.on{background:var(--rail-on);color:#fff;border:0;margin:0;font-weight:700}
+body.lay-a>nav button:hover{background:var(--rail-hover);color:#fff}
+body.lay-a>nav button.on:hover{background:var(--rail-on)}
+body.lay-a>nav .ntab-sep{width:auto;height:1px;margin:4px 10px;background:var(--rail-line);flex:none}
+body.lay-a>nav .wcnt{margin:2px 0 0}
+body.lay-a>main{grid-column:2;grid-row:2;padding:var(--gap);gap:var(--gap);grid-template-columns:215px minmax(0,1fr) 270px;min-height:0}
+body.lay-a>main.wide{grid-template-columns:minmax(0,1fr)}
+body.lay-a aside,body.lay-a #center{border-radius:var(--card-r);box-shadow:var(--card-shadow);border:0!important;background:#fff}
+body.lay-a #center{overflow:hidden}
+body.lay-a aside h2{font-size:12.5px;border:0;margin:14px 0 8px;color:var(--ink);display:flex;align-items:center;gap:6px}
+body.lay-a aside h2:first-child{margin-top:2px}
+body.lay-a aside h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--accent);flex:none}
+body.lay-a #right .prop{background:var(--card-sub);border-radius:8px;padding:8px 10px}
+/* モデル：道具の帯は上に細く、3D の表示と道具は図の上に浮かべる */
+body.lay-a #bimbar{border-bottom:1px solid #e6e9ed}
+body.lay-a #bimplan{border-right:1px solid #e1e5ea}
+body.lay-a #views,body.lay-a #tools{background:#fff;border-radius:10px;padding:4px;box-shadow:var(--float-shadow);z-index:2}
+body.lay-a #views{flex-direction:column;top:10px;left:10px}
+body.lay-a #views[hidden],body.lay-a #tools[hidden],#warnchip[hidden]{display:none}
+body.lay-a #tools{top:10px;right:10px;left:auto;max-width:calc(100% - 140px);flex-wrap:wrap;justify-content:flex-end}
+body.lay-a #views button,body.lay-a #tools button{display:flex;align-items:center;gap:5px;border:0;padding:5px 8px;font-size:12.5px;text-align:left;background:transparent}
+body.lay-a #views .ic,body.lay-a #tools .ic{display:block;width:17px;height:17px}
+body.lay-a #views button:hover,body.lay-a #tools button:hover:not(:disabled){background:#eef3f8}
+body.lay-a #tools button.on{background:var(--accent);color:#fff}
+body.lay-a #mode{border-radius:10px;box-shadow:var(--float-shadow);border:0;top:auto;bottom:52px;right:10px;z-index:3}
+body.lay-a #cmdbar{border-radius:10px;left:50%;right:auto;transform:translateX(-50%);width:min(900px,calc(100% - 20px));bottom:8px}
+body.lay-a #drop{background:var(--app-bg)}
+body.lay-a #drop .big{font-size:22px}
+/* 図面：一覧を 2 列のサムネイルに */
+body.lay-a #tdraw.on{grid-template-columns:330px minmax(0,1fr)}
+body.lay-a #sheetlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:10px}
+body.lay-a #sheetlist>.empty,body.lay-a #sheetlist .grp,body.lay-a #drawwarn{grid-column:1/-1}
+body.lay-a #sheetlist .grp{margin:6px 2px 0}
+body.lay-a #sheetlist button{display:flex;flex-direction:column;align-items:stretch;padding:5px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:11.5px;line-height:1.35;margin:0}
+body.lay-a #sheetlist button:hover{border-color:var(--accent)}
+body.lay-a #sheetlist button.on{border:2px solid var(--accent);background:#f1f7fc;padding:4px}
+body.lay-a #sheetlist .sc{display:block;margin:0}
+body.lay-a .th{display:flex;height:var(--thumb-h);overflow:hidden;border-radius:4px;background:#fff;border:1px solid #eef0f2;margin-bottom:4px;align-items:center;justify-content:center;color:var(--sub);font-size:11px}
+body.lay-a .th img{width:100%;height:100%;object-fit:contain}
+body.lay-a #tdraw #sheetview:not(.dark){background:#dfe4ea}
+}

@@ -1,0 +1,212 @@
+{
+ "source_commit": "a60898313f8f510b99a7c06972fc340dcf51e64b",
+ "app_files": 181,
+ "html_with_boot_tag": {
+  "analysis.html": {
+   "before": "9aa8409e848f946ea0298dd4237e25644375858e8b7740a28b8a11f82cdd8152",
+   "after": "910687a8b1517298bd6eb27451ee355eef267756032d260d8b7980811618ba17"
+  },
+  "help.html": {
+   "before": "b4c2fec3786664a655332f0a0273611be7831a42fb2d1c223a0e6034342fd378",
+   "after": "8e37adba702a14c21d64d1dd041ce6b0939cb13b3f7d953868b75af61a62283f"
+  },
+  "index.html": {
+   "before": "08f4ba9ee0e69ededf9e5845e55b4e9560d9f0c8d34be3a8d9f5ee6b9a4472d4",
+   "after": "53dae09eef857db7390a321592478f6d5109efe416a770ff61c301ba1d698215"
+  }
+ },
+ "files": {
+  ".nojekyll": {
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "_tectra/app.zip": {
+   "bytes": 2028027,
+   "sha256": "6631df75e0c0d4f67da4f71214285fbff2265889b4f21979954cb2f9164d12b5"
+  },
+  "_tectra/boot.js": {
+   "bytes": 7069,
+   "sha256": "d17cfb297cf818e7a6349162a7b284900437efe2adbd691d2d5f1ea2cc0e117f"
+  },
+  "_tectra/engine.js": {
+   "bytes": 6129,
+   "sha256": "8ed139d9c7b678a9125cd30846f1b1c900734580344fd32a4b7d1c8126f07942"
+  },
+  "_tectra/py.zip": {
+   "bytes": 6661,
+   "sha256": "24de948d34d4412a08bbcfb15d892e2d8c29f7614075f5100cf81c4daceaf968"
+  },
+  "_tectra/rhino3dm/rhino3dm.min.js": {
+   "bytes": 127552,
+   "sha256": "afbbd13cdbdf5e89af0c1de44e0b8cedf4f74845e70ae4d87ed0d1c5ef5d97b1"
+  },
+  "_tectra/rhino3dm/rhino3dm.wasm": {
+   "bytes": 2613109,
+   "sha256": "c831ea5e235603437f6f8f260b0083eebca186a75f8be03efbfc2bb06aa37e21"
+  },
+  "_tectra/sample.kozobim.json": {
+   "bytes": 6292,
+   "sha256": "960bff716df66a851f53d25718c2e4515f9605093b6d8ce6a7f6448262a88e7b"
+  },
+  "_tectra/THIRD_PARTY.md": {
+   "bytes": 1413,
+   "sha256": "ce5d975c585b4c1c07918b3842171498fc2ec075700b8b4e7c9c6bcc6a119f1a"
+  },
+  "_tectra/wheels/et_xmlfile-2.0.0-py3-none-any.whl": {
+   "bytes": 18059,
+   "sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa"
+  },
+  "_tectra/wheels/ezdxf-1.4.5-py3-none-any.whl": {
+   "bytes": 1333303,
+   "sha256": "70a79ec7d40990f60453e3c87ffe9f668907ee061cf6f4c0a3794d032ec2b40e"
+  },
+  "_tectra/wheels/ifcopenshell-0.9.0.post1-cp313-cp313-pyodide_2025_0_wasm32.whl": {
+   "bytes": 4617450,
+   "sha256": "5b3b46dc9e79ae030cc8d044a0844f4ba0a954c4f1b43f243d7bb840b183c209"
+  },
+  "_tectra/wheels/isodate-0.7.2-py3-none-any.whl": {
+   "bytes": 22320,
+   "sha256": "28009937d8031054830160fce6d409ed342816b543597cece116d966c6d99e15"
+  },
+  "_tectra/wheels/lark-1.3.1-py3-none-any.whl": {
+   "bytes": 113151,
+   "sha256": "c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12"
+  },
+  "_tectra/wheels/openpyxl-3.1.5-py2.py3-none-any.whl": {
+   "bytes": 250910,
+   "sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2"
+  },
+  "_tectra/wheels/python_docx-1.2.0-py3-none-any.whl": {
+   "bytes": 252987,
+   "sha256": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
+  },
+  "analysis.html": {
+   "bytes": 32328,
+   "sha256": "910687a8b1517298bd6eb27451ee355eef267756032d260d8b7980811618ba17"
+  },
+  "css/feedback.css": {
+   "bytes": 2806,
+   "sha256": "7fece5363a8d9c945f80c9f9caa9d1b52d880fe37e5c16fb1228b10a040a7001"
+  },
+  "css/main.css": {
+   "bytes": 80042,
+   "sha256": "9c6aa4a3498461f1faeb72ab498adb458b2a1755dac352d6797a958ecedf8726"
+  },
+  "help.html": {
+   "bytes": 83234,
+   "sha256": "8e37adba702a14c21d64d1dd041ce6b0939cb13b3f7d953868b75af61a62283f"
+  },
+  "index.html": {
+   "bytes": 48827,
+   "sha256": "53dae09eef857db7390a321592478f6d5109efe416a770ff61c301ba1d698215"
+  },
+  "js/01_common.js": {
+   "bytes": 3153,
+   "sha256": "027e4175e37b9fc6ff8a8dcd5a1d54ccdbb4e5e2f7737aff8853144222821447"
+  },
+  "js/02_icons_3d.js": {
+   "bytes": 33468,
+   "sha256": "39e4276724ca0c512f8b87555c3d0b71b7fc5c801aa19320e00c6ba1f728b26e"
+  },
+  "js/03_bim.js": {
+   "bytes": 69973,
+   "sha256": "e2d0861c5f8300d8c32867d369a6691564f0802cfd05a3871aed27576ec71d05"
+  },
+  "js/04_rebar3d.js": {
+   "bytes": 27751,
+   "sha256": "f748986ab2c7ab458f2561d5f701798a05ea8c3cfb46ebeaa32a2c8d18391093"
+  },
+  "js/05_edit.js": {
+   "bytes": 19496,
+   "sha256": "5f23064e59c883ea53125fe6062046aa850bf378449ad9dc20e6b66228e1dfb8"
+  },
+  "js/06_sections.js": {
+   "bytes": 5686,
+   "sha256": "fb406765680704a558542c22a81a5064d3c6263da62499e3bd445d1a768aeca7"
+  },
+  "js/07_drawing.js": {
+   "bytes": 44648,
+   "sha256": "10955fc640f842aa352bc570cf026e5219e779eca527093015db59dc273cbffe"
+  },
+  "js/08_cad.js": {
+   "bytes": 170176,
+   "sha256": "1c75769e4197ad0ed3d56cef2ed97c7bc71403efca06f6ef2587653c92d1fc82"
+  },
+  "js/09_update.js": {
+   "bytes": 2237,
+   "sha256": "9be53c8e66aa1af6252b83e515fd43887f74086f3a37d95f60fd96e16545c36a"
+  },
+  "js/10_cad_layers.js": {
+   "bytes": 57838,
+   "sha256": "eb88bba760b0254905f7971d49fc822909c6be5a044d032ab86cf4ca7e04c580"
+  },
+  "js/11_grid_found.js": {
+   "bytes": 41143,
+   "sha256": "d9ad9c2eb8a47fb3874e2f2c04a6ca06d4f8eaa0de40f68c00bd71b44de6b3ce"
+  },
+  "js/12_inputs.js": {
+   "bytes": 8760,
+   "sha256": "540d1e42729149d0e0c4c445b2b86c07267737195248e5fe137c26faca8cf9d6"
+  },
+  "js/13_nav.js": {
+   "bytes": 1198,
+   "sha256": "3093d1105163ef57d804ee9736a4ec9bee991f053017dc9705f20285c1cf89ea"
+  },
+  "js/14_forces.js": {
+   "bytes": 11465,
+   "sha256": "bba48996f55e6a2dd03f579a5e06813acce83ebe86abf01fee10de7d0b852a55"
+  },
+  "js/15_rebar.js": {
+   "bytes": 6262,
+   "sha256": "25fdd9963a7e8571286b938f1a3a3c905d1aa7e1ec3f410eb0edea2143f1cf5f"
+  },
+  "js/16_file_overlay.js": {
+   "bytes": 22776,
+   "sha256": "1653e1c6e9164cf056f068c96caebd4adb743c5baeb2144e2cd8f21a0ef99be3"
+  },
+  "js/17_command.js": {
+   "bytes": 6437,
+   "sha256": "3917b482d0c95485a7801ed5e838e8c304a41fd4684683359b4aa438032d5665"
+  },
+  "js/18_mobile.js": {
+   "bytes": 5584,
+   "sha256": "0d58cd8f64c9b8e29f9ad78214407285a3b98b3a7eaab32146cc1d34a49c6642"
+  },
+  "js/19_feedback.js": {
+   "bytes": 8585,
+   "sha256": "388be9c6fb7ee185b9402b4ea7ace22e53ffb5a79777361154f2723fa6046b9e"
+  },
+  "js/20_cad_measure.js": {
+   "bytes": 7529,
+   "sha256": "6ba7909eff5ee7295452ea5af85bd9a7d3f6c82cb210135b104e8f516d0e124f"
+  },
+  "js/21_cad_plot.js": {
+   "bytes": 6477,
+   "sha256": "5edf85a81daca76b96b091acd1e745a11a81064b583f161827f01c44465ba6c9"
+  },
+  "js/22_cad_sheets.js": {
+   "bytes": 4082,
+   "sha256": "5c96b66c4825308ef42099d4ca8702756cf33348349b93f1eeca5ca58ba7e9e7"
+  },
+  "sw.js": {
+   "bytes": 2094,
+   "sha256": "b7adfdef2bf3e7015f12f0bc3c07cdec110718b5cddd073eb1975755687a0c4a"
+  },
+  "tectra.ico": {
+   "bytes": 65533,
+   "sha256": "941715a04f6f7863364fb234529c3affa887faa4ef6feee28432d4065f9a48a5"
+  },
+  "tectra.png": {
+   "bytes": 65809,
+   "sha256": "016b19f9d138cce505bff80bf7783bdae05f00d19906b0e31934beae3faa3b90"
+  },
+  "tectra_192.png": {
+   "bytes": 25997,
+   "sha256": "41eaf675a583ae3d62cc383f8ae254e18078ef9d1e8b5be299279c13cb11c365"
+  },
+  "three.min.js": {
+   "bytes": 669891,
+   "sha256": "13767d37502d7b7b72296eac9bc699d083743de85b7ba17557f6842fe789b857"
+  }
+ }
+}
